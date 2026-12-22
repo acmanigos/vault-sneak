@@ -1,3 +1,4 @@
+import { moves } from './abilities.js'
 
 
 const areas=['Forgotten Forest','Frozen Ruins','Burning Citadel','Shadow Abyss','Dragon Vault'];
@@ -24,6 +25,37 @@ export const monsters = [
   {id:18, name:'Snow Wyvern', sprite:18, area:4, trait:'Watchful', skill:{name:'Blizzard', type:'ice', amount:6}},
   {id:19, name:'Dragonhawk', sprite:19, area:4, trait:'Furious', skill:{name:'Sky Dive', type:'burst', amount:2}},
   {id:20, name:'Ivory Wyvern', sprite:20, area:4, boss:true, trait:'Swift', skill:{name:'Ivory Feast', type:'heal', amount:4}},
+  // Variants share animation frames. IDs 21–24 are hero sprites, not monster IDs.
+  {id:25, name:'Nettle Wasp', sprite:11, hue:105, area:0, trait:'Swift',
+    skill:{name:'Pollen Veil', type:'alarm', amount:24},
+    pattern:['strike','signature','rest','flash','strike','rest']},
+  {id:26, name:'Fernback Pup', sprite:10, hue:235, area:0, trait:'Watchful',
+    skill:{name:'Leaf Mantle', type:'armor', amount:1},
+    pattern:['strike','signature','rest','rend','strike','rest']},
+  {id:27, name:'Glacier Lynx', sprite:8, hue:175, area:1, trait:'Swift',
+    skill:{name:'Rime Claw', type:'ice', amount:3},
+    pattern:['strike','signature','rest','frost','strike','rest']},
+  {id:28, name:'Snowcap Spriggan', sprite:7, hue:105, area:1, trait:'Watchful',
+    skill:{name:'Snowmelt', type:'heal', amount:1},
+    pattern:['strike','signature','rest','ward','flash','rest']},
+  {id:29, name:'Kiln Sentinel', sprite:17, hue:325, area:2, trait:'Armored',
+    skill:{name:'Slag Coat', type:'armor', amount:1},
+    pattern:['strike','signature','rest','ember','strike','rest']},
+  {id:30, name:'Cinder Hound', sprite:10, hue:155, area:2, trait:'Furious',
+    skill:{name:'Coal Bite', type:'burst', amount:1},
+    pattern:['ember','signature','rest','strike','strike','rest']},
+  {id:31, name:'Gloom Moth', sprite:6, hue:255, area:3, trait:'Swift',
+    skill:{name:'Night Dust', type:'ice', amount:4},
+    pattern:['flash','signature','rest','strike','venom','rest']},
+  {id:32, name:'Wraith Archer', sprite:14, hue:135, area:3, trait:'Watchful',
+    skill:{name:'Hollow Mark', type:'alarm', amount:48},
+    pattern:['strike','signature','rest','sunder','rend','rest']},
+  {id:33, name:'Sunscale Drake', sprite:4, hue:185, area:4, trait:'Furious',
+    skill:{name:'Solar Flare', type:'burst', amount:2},
+    pattern:['strike','signature','rest','ember','flash','rest']},
+  {id:34, name:'Jade Warden', sprite:0, hue:55, area:4, trait:'Armored',
+    skill:{name:'Jade Plating', type:'armor', amount:3},
+    pattern:['ward','signature','rest','sunder','strike','rest']},
 ]
 export function buildWorld(records) {
   const byId = new Map(), routes = areas.map(() => []), bosses = []
@@ -32,6 +64,9 @@ export function buildWorld(records) {
         !Number.isInteger(m.area) || !routes[m.area] || !Object.hasOwn(tips,m.trait) ||
         !Number.isInteger(m.sprite) || m.sprite<0 || !m.name || !m.skill?.name ||
         !['armor','ice','burst','alarm','heal'].includes(m.skill.type) ||
+        (m.pattern!==undefined&&(!Array.isArray(m.pattern)||!m.pattern.length||
+          m.pattern.some(key=>!Object.hasOwn(moves,key)))) ||
+        (m.hue!==undefined&&!Number.isFinite(m.hue)) ||
         !Number.isInteger(m.skill.amount) || m.skill.amount<0)
       throw Error('Invalid monster '+m.id)
     byId.set(m.id,m)

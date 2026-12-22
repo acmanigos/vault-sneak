@@ -1,0 +1,67 @@
+// Run from the repository root with node tools/balance.mjs [trials per class].
+import '../tests/setup.js'
+import '../dist/main.js'
+import { state } from '../dist/engine/state.js'
+import { fresh } from '../dist/saves/schema.js'
+import { begin, next } from '../dist/engine/dungeon.js'
+import { startBattle, tickBattle } from '../dist/combat/battle.js'
+import { equipment } from '../dist/data/items.js'
+import { heroes } from '../dist/data/classes.js'
+import { levels, areas } from '../dist/data/world.js'
+
+const trials = Number(process.argv[2] ?? 100)
+if (!Number.isSafeInteger(trials) || trials < 1) throw Error('Use a positive integer')
+const lean = process.argv.includes('--lean')
+const builds = lean ? [
+  [1,[0],0,[1,0,0]],
+  [2,[0],0,[1,1,0]],
+  [3,[0,1],0,[1,1,1]],
+  [5,[0,1],1,[2,1,1]],
+  [7,[3,1],1,[2,1,1]]
+] : [
+  // Level, crafted gear IDs, training, equipped skill ranks
+  [1,[0],0,[1,1,0]],
+  [3,[0,1],1,[2,1,1]],
+  [5,[3,1],2,[2,2,2]],
+  [7,[3,4],3,[3,2,2]],
+  [9,[3,4,5],4,[4,3,2]]
+]
+// Isolate the weapon breakpoint in Shadow Abyss with all other variables fixed.
+if(process.argv.includes('--saber'))builds[3][1][0]=3
+function trial(area, hero, tactical, i) {
+  let seed = 17 + 7919*i + 541*hero + 37*area
+  Math.random = () => (seed = seed*16807 % 2147483647)/2147483647
+  const [level, gear, training, ranks] = builds[area]
+  state.run = null
+  const p = state.player = fresh()
+  Object.assign(p,{hero,xp:levels[level-1],level:training,owned:gear.slice(),clears:areas.slice(0,area).map((_,n)=>n)})
+  gear.forEach(id=>{p.wear[equipment[id].slot]=id})
+  p.trees[hero]={lv:[...ranks,0,0],bar:ranks.flatMap((n,i)=>n?[i]:[])}
+  begin(area,tactical)
+  for(let room=1;room<=3;room++){
+    if(room>1)next(false)
+    startBattle()
+    for(let t=0;state.duel&&t<100;t++)tickBattle(state.duel.start+4000)
+    if(state.duel)throw Error('Stalemate against '+state.run.mob)
+    if(!state.run)return room-1
+    if(!state.run.clear)throw Error('Unresolved encounter')
+  }
+  return 3
+}
+console.log('Mode | Dungeon | Reached boss | Cleared | '+heroes.map(h=>h.name).join(' / '))
+const percent=(count,n)=> (100*count/n).toFixed(1)+'%'
+for(const tactical of [false,true])for(const [area,name] of areas.entries()){
+  if(process.argv.includes('--saber') && area!==3)continue
+  let reached=0, total=0
+  const wins=heroes.map((_,hero)=>{
+    let clears=0
+    for(let i=0;i<trials;i++){
+      const result=trial(area,hero,tactical,i)
+      if(result>=2)reached++
+      if(result===3)clears++
+    }
+    total+=clears
+    return percent(clears,trials)
+  })
+  console.log([tactical?'Tactical':'Classic',name,percent(reached,heroes.length*trials),percent(total,heroes.length*trials),wins.join(' / ')].join(' | '))
+}

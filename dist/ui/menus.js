@@ -1,10 +1,10 @@
 import { tacticalGuide,nextHint } from './tactics.js'
-import { ability } from '../data/abilities.js'
+import { ability, moves, patterns } from '../data/abilities.js'
 import { points, talent, tree, unlockedSkill } from '../characters/skills.js'
 import { skillInfo } from '../combat/monsters.js'
 import { classes, heroes } from '../data/classes.js'
 import { gear, legends, loot, slots } from '../data/items.js'
-import { monsterCount, areas, enemies, levels, routes, tips, traits } from '../data/world.js'
+import { byId, monsterCount, areas, enemies, levels, routes, tips, traits } from '../data/world.js'
 import { rank, unlocked } from '../engine/dungeon.js'
 import { state } from '../engine/state.js'
 import { stats } from '../inventory/equipment.js'
@@ -41,7 +41,20 @@ function workshop(){
   return '<label>HIDEOUT UPGRADES</label>'+['Blacksmith','Alchemy lab','Scouting post'].map((title,i)=>row(title+' '+state.player.workshop[i]+'/3',['Unlock weapon enhancements up to +'+[0,3,6,10][state.player.workshop[i]]+'.','Start each run with '+state.player.workshop[i]+' healing potions.','+'+5*state.player.workshop[i]+'% gear drop chance in normal rooms.'][i],button(state.player.workshop[i]===3?'Max':(state.player.workshop[i]+1)*75+' gold','facility('+i+')','',state.player.workshop[i]>=3||state.player.gold<(state.player.workshop[i]+1)*75))).join('')+'<div class=line>'+button('Monster journal','journal()')+'</div>'
 }
 function journal(){
-  show('Monster journal · '+state.player.seen.length+'/'+monsterCount,routes.map((ids,i)=>'<div class=line><label>'+areas[i]+'</label>'+ids.map(id=>state.player.seen.includes(id)?'<p><b>'+enemies[id]+'</b> · '+traits[id]+'<br>'+tips[traits[id]]+'<br><strong>'+skillInfo(id)+'</strong></p>':'<p>Undiscovered</p>').join('')+'</div>').join(''))
+  function entry(id){
+    if(!state.player.seen.includes(id))return '<p>Undiscovered</p>'
+    const monster=byId.get(id)
+    const sequence=(monster.pattern??patterns[monster.trait]).map(key=>
+      moves[key].signature ? monster.skill.name : moves[key].name
+    )
+    return '<p><b>'+enemies[id]+'</b> · '+traits[id]+'<br>'+tips[traits[id]]+
+      '<br><strong>'+skillInfo(id)+'</strong></p>'+
+      '<details><summary>Tactical moves</summary><p>'+sequence.join(' → ')+
+      (monster.boss?'<br>Rage changes this sequence at half health.':'')+'</p></details>'
+  }
+  show('Monster journal · '+state.player.seen.length+'/'+monsterCount,
+    routes.map((ids,i)=>'<div class=line><label>'+areas[i]+'</label>'+
+      ids.map(entry).join('')+'</div>').join(''))
 }
 function legendBook(){
   if(state.run)return
