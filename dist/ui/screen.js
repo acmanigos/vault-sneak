@@ -33,7 +33,7 @@ function render(){
     actions=row(classes[state.player.hero][0],classes[state.player.hero][2],button('Class','classesMenu()')+button('Skills · '+points()+' SP','skillMenu()','mint'))+'<p>'+ (state.player.wear.filter(j=>j>=0).map(j=>weapon(j)[0]).join(' · ')||'No gear equipped')+'</p>'+progress()+summary+'<div class=actions>'+button('Enter dungeon →','choose()','cta')+button('Craft gear','switchTab(2)')+'</div>';
     panel='<nav>'+['Gear','Stash','Forge','Base'].map((v,i)=>button(v,'switchTab('+i+')',i===state.tab?'sel':'')).join('')+'</nav>';
     if(!state.tab)panel+=gridPanel();
-    if(state.tab===1)panel+='<label>STORED TREASURE</label>'+loot.map((v,i)=>row('<span style="color:'+colors[i]+'">'+v+' ×'+state.player.stash[i]+'</span>',rarity[i],button('Sell · '+value[i],'trade('+i+')','',!state.player.stash[i]))).join('');
+    if(state.tab===1)panel+='<label>FORGE DUST · '+(state.player.dust??0)+'</label><p>Dismantle spare gear for dust. Open an item in Gear to reforge it.</p><label>STORED TREASURE</label>'+loot.map((v,i)=>row('<span style="color:'+colors[i]+'">'+v+' ×'+state.player.stash[i]+'</span>',rarity[i],button('Sell · '+value[i],'trade('+i+')','',!state.player.stash[i]))).join('');
     if(state.tab===3)panel+=workshop();
     if(state.tab===1)panel+='<div class=line><label>FORGE SHARDS</label><p>'+
       elements.map((name,i)=>name+' ×'+(state.player.shards?.[i]??0)).join(' · ')+

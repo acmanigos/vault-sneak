@@ -110,3 +110,20 @@ Each boss has one exclusive Legendary bonus drop. The ordinary chest and its gua
 Normal, elite and Apex kills have 25%, 40% and 60% chances respectively. All paths share a separate counter per boss. Three extracted misses guarantee the next kill. Check Gear → Collection for progress. Rates live in `dist/data/progression.js` and items in `dist/data/relics.js`.
 
 The new roll changes the seeded sequence. Repeating `node tools/farming.mjs 120` on Phase 4.2 produced 25, 27, 17 and 51 first Heartwood Knots on runs one through four respectively. All 120 starters found it by the fourth clear. The same 720 clears banked 40,016 gold and 2,880 shards. Two characters reached +3 on run three, 116 on run four and two on run five. This benchmark leaves the new relic unequipped.
+
+## Phase 4.3 · Reforging
+
+At the hideout, dismantle an unequipped drop to collect its usual material and forge dust. Select an item in Gear and choose Reforge. The first roll adds two bonus lines if accepted. Later rolls replace these lines. You can lock either accepted line for one extra dust.
+
+| Tier | Gold per roll | Dust from dismantling | Bonus per line |
+| --- | ---: | ---: | ---: |
+| Common | 10 | 1 | 1–2 |
+| Uncommon | 15 | 1 | 1–2 |
+| Rare | 20 | 2 | 1–3 |
+| Epic | 25 | 2 | 1–3 |
+| Legendary | 30 | 3 | 1–4 |
+| Mythic | 35 | 3 | 1–4 |
+
+A roll costs one dust plus gold. One line adds Crit or Drain percentage points, the other adds Stealth or Dex. Existing combat caps still apply. Intrinsic stats, enhancements, passives and sets are preserved. Each unlocked line excludes its previous exact result.
+
+The roll count includes rejected previews. Payment happens before preview. Reopen the item to review a pending choice after closing or reloading. Dismantling is unavailable until you decide. Keep a separate backup before testing because older builds may reject new save fields.

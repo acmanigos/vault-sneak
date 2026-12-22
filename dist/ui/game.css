@@ -177,3 +177,8 @@ dialog{padding:15px}
 .attune summary { cursor: pointer; margin-top: 9px; color: #ffe0aa; font-size: 13px }
 .weakness { color: #8aeac7 }
 .resist { color: #ffab98 }
+
+.forgeStats{width:100%;border-collapse:collapse;margin:14px 0;font-variant-numeric:tabular-nums}
+.forgeStats th,.forgeStats td{padding:9px 5px;text-align:right;border-bottom:1px solid #514765}
+.forgeStats th:first-child{text-align:left}
+.forgeStats thead{color:#ffdd97}
