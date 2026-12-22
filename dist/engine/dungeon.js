@@ -1,3 +1,4 @@
+import { bossRelics, relicOf } from '../data/relics.js'
 import { elements } from '../data/elements.js'
 import { shardCount } from '../data/progression.js'
 import { resetEncounter } from '../combat/tactics.js'
@@ -10,7 +11,7 @@ import { areas, routes, byId } from '../data/world.js'
 import { chime } from './audio.js'
 import { state } from './state.js'
 import { rebuild, stats } from '../inventory/equipment.js'
-import { findGear, named } from '../inventory/loot.js'
+import { bankHunt, findGear, named, power, relicRemaining } from '../inventory/loot.js'
 import { migrate } from '../saves/schema.js'
 import { modal } from '../ui/controls.js'
 import { render } from '../ui/presentation.js'
@@ -51,12 +52,15 @@ function begin(i,tactical=false,element=-1){
   if(tactical)state.run.tactical=true
   if(element!==-1)state.run.element=element
   migrate();
+  state.run.potions+=power("potion")?.value??0
+  state.run.stones+=power("stone")?.value??0
   next()
 }
+export function campfireHeal(){return 2+(power("campfire")?.value??0)}
 function next(elite=false,apex=false){
   if(apex&&(!elite||!apexAvailable()))return
   if(!state.run||state.run.room>=3||state.run.room&&!state.run.clear)return;
-  if(state.run.room&&!elite)state.run.hp=Math.min(stats()[1],state.run.hp+2);
+  if(state.run.room&&!elite)state.run.hp=Math.min(stats()[1],state.run.hp+campfireHeal());
   state.run.room++;
   let pool=routes[state.player.area].slice(0,-1).filter(m=>m!==state.run.mob);
   state.run.mob=state.run.room===3?routes[state.player.area].at(-1):pool[Math.floor(Math.random()*pool.length)];
@@ -74,6 +78,7 @@ function next(elite=false,apex=false){
   if(elite)state.run.life=state.run.max=Math.ceil(state.run.max*(apex?2:1.25));
   for(const i of activeIds(currentHero()))state.run['cd'+i]=0
   Object.assign(state.run,{shell:0,chill:0,guard:false,turn:0,blocks:1+(currentHero().traits.blocks??0),freeze:!!currentHero().traits.freeze,backstab:true});
+  if(state.run.room===3)state.run.blocks+=power("bossBlock")?.value??0
   state.run.alert=0;
   state.run.success=0;
   state.run.left=3;
@@ -140,6 +145,7 @@ function home(ok){
   if(state.duel)return;
   let total=state.run.gold;
   if(ok){
+    bankHunt()
     for(let a of state.run.finds){
       let idx=named(a);
       if(idx>=0&&!state.player.book.includes(idx))state.player.book.push(idx);
@@ -163,6 +169,11 @@ function home(ok){
     state.player.best=Math.max(state.player.best,total);
     state.player.wins++;
     state.msg='Banked '+total+' gold and '+state.run.bag.length+' materials. Shards banked · '+banked+'. Gear found: '+state.run.finds.length+'. +'+state.run.xp+' XP.'+(rank()>before?' Level up! Now level '+rank()+'. +'+(2*(rank()-before))+' SP per class.':'');
+    if(state.run.hunt){
+      const item=bossRelics.find(it=>it.boss===state.run.mob)
+      const won=state.run.finds.some(row=>relicOf(row)===item)
+      state.msg+=won?' '+item.name+' secured!':' '+item.name+' guaranteed within '+relicRemaining(item)+' more kills.'
+    }
     chime(523,784,1047)
   }
 else{

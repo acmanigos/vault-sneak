@@ -11,6 +11,7 @@ import { upgradeOffer } from '../dist/data/progression.js'
 const samples=Number(process.argv[2]??100)
 if(!Number.isSafeInteger(samples)||samples<1)throw Error('Enter a positive sample size')
 let battles=0, clears=0, shards=0, gold=0
+const firstRelic=[0,0,0,0,0,0]
 const milestones=Array(6).fill(0)
 for(let i=0;i<samples;i++){
   let seed=3721+i*2027
@@ -19,7 +20,7 @@ for(let i=0;i<samples;i++){
   rebuild()
   craft(0)
   equip(0)
-  let reached=false
+  let reached=false,found=false
   for(let run=0;run<6;run++){
     begin(0)
     for(let room=1;room<=3;room++){
@@ -35,6 +36,10 @@ for(let i=0;i<samples;i++){
     clears++
     gold+=state.run.gold
     home(true)
+    if(!found&&p.hunts?.[9]?.collected){
+      firstRelic[run]++
+      found=true
+    }
     if(!p.workshop[0])facility(0)
     while(upgradeOffer(p,0,0)?.ready)enhance(0)
     if(!reached&&p.upgrades[0]===3){
@@ -44,4 +49,4 @@ for(let i=0;i<samples;i++){
   }
   shards+=(p.shards??[]).reduce((a,b)=>a+b,0)
 }
-console.log({samples,battles,clears,attempts:samples*6,shards,gold,firstPlusThreeByAttempt:milestones})
+console.log({samples,battles,clears,attempts:samples*6,shards,gold,firstRelic,firstPlusThreeByAttempt:milestones})
