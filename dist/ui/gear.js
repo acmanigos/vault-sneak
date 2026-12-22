@@ -1,3 +1,5 @@
+import { forgeLink } from './reforge.js'
+import { dustYield } from '../inventory/reforge.js'
 import { bossRelics, relicOf } from '../data/relics.js'
 import { economy, upgradeOffer } from '../data/progression.js'
 import { monsters, areas } from '../data/world.js'
@@ -45,8 +47,8 @@ function inspectGear(i,note=''){
   if(state.run||!state.player.owned.includes(i))return;
   const a=weapon(i),worn=state.player.wear.includes(i)
   show(slots[a[1]],'<div class=reveal style="--shine:'+colors[a[2]]+'"><div>'+glyph(a[1])+'</div><label>'+families[a[2]]+' set · '+(i>=recipes&&!a[4]?rarity[a[2]]:'Crafted')+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a)+'</p></div>'+(worn?'<p>Equipped</p>':compare(a))+'<div class=actions>'+button(worn?'Remove':'Equip','equipItem('+i+')','mint')+'</div>'+
- (note?'<p>'+note+'</p>':'')+upgradePanel(i,a)+
- (!worn&&i>=recipes?'<div class=line>'+button('Dismantle for 1 '+loot[a[2]],'salvage('+i+')','danger')+'</div>':''))
+ (note?'<p>'+note+'</p>':'')+upgradePanel(i,a)+forgeLink(i)+
+ (!worn&&i>=recipes&&!state.player.forges?.[i]?.offer?'<div class=line>'+button('Dismantle for 1 '+loot[a[2]]+' + '+dustYield(a[2])+' dust','salvage('+i+')','danger')+'</div>':''))
 }
 const paths=[
 'M17 2h5v5L11 18l-5-5zM4 10l10 10-2 2L2 12zM2 20l5-5 2 2-5 5z',
