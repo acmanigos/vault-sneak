@@ -1,6 +1,8 @@
+import { resetEncounter } from '../combat/tactics.js'
 import { activeIds } from '../data/classes.js'
 import { currentHero } from '../engine/progression.js'
-import { loot, recipes, value } from '../data/items.js'
+import { strength } from '../data/elements.js'
+import { gear, loot, recipes, value } from '../data/items.js'
 import { rank } from './progression.js'
 import { areas, routes, byId } from '../data/world.js'
 import { chime } from './audio.js'
@@ -15,10 +17,14 @@ import { render } from '../ui/presentation.js'
 function unlocked(i){
   return !i||state.player.clears.some(n=>n>=i-1)
 }
+export function apexAvailable(){
+  return state.player.area>=3 && state.run?.clear && state.run.room===2
+}
 function pathChoice(elite){
+  if(elite===2&&!apexAvailable())return
   if(!state.run||!state.run.clear||state.run.room>=3)return;
   modal.close();
-  next(!!elite)
+  next(!!elite,elite===2)
 }
 function block(){
   if(!state.run||state.run.clear||!state.run.blocks||state.run.guard||state.run.freeze)return;
@@ -34,15 +40,19 @@ function heal(){
   state.msg='Drank a potion.';
   render()
 }
-function begin(i){
+function begin(i,tactical=false,element=-1){
+  if(element!==-1&&(!tactical||!strength(element,state.player.wear,gear)))return
   if(state.run||!unlocked(i))return;
   modal.close();
   state.player.area=i;
   state.run={room:0,gold:0,xp:0,completed:0,legacy:false,bag:[],hp:stats()[1],stones:2+(currentHero().traits.stones??0)};
+  if(tactical)state.run.tactical=true
+  if(element!==-1)state.run.element=element
   migrate();
   next()
 }
-function next(elite=false){
+function next(elite=false,apex=false){
+  if(apex&&(!elite||!apexAvailable()))return
   if(!state.run||state.run.room>=3||state.run.room&&!state.run.clear)return;
   if(state.run.room&&!elite)state.run.hp=Math.min(stats()[1],state.run.hp+2);
   state.run.room++;
@@ -55,7 +65,11 @@ function next(elite=false){
   if(state.player.cycle)state.run.life=state.run.max=Math.ceil(state.run.max*(1+.45*state.player.cycle));
   state.run.lastDamage=state.run.lastHit=0;
   state.run.elite=elite;
-  if(elite)state.run.life=state.run.max=Math.ceil(state.run.max*1.25);
+  if(apex)state.run.apex=true
+  else delete state.run.apex
+  if(state.run.tactical)resetEncounter(state.run)
+  state.combatLog=[]
+  if(elite)state.run.life=state.run.max=Math.ceil(state.run.max*(apex?2:1.25));
   for(const i of activeIds(currentHero()))state.run['cd'+i]=0
   Object.assign(state.run,{shell:0,chill:0,guard:false,turn:0,blocks:1+(currentHero().traits.blocks??0),freeze:!!currentHero().traits.freeze,backstab:true});
   state.run.alert=0;
@@ -91,6 +105,10 @@ function resolveRoom(){
     }
     state.run.clear=true;
     state.run.completed++;
+    if(state.run.apex&&!state.run.life){
+      state.run.gold+=60
+      state.msg+=' Apex bounty +60 gold.'
+    }
     findGear();
     let gain=([9,12,20][state.run.room-1]+state.player.area*6)+(state.run.elite?10:0);
     gain=Math.ceil(gain*(1+.25*state.player.cycle));

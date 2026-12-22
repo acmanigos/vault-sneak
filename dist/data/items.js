@@ -21,6 +21,8 @@ export const equipment = [
   {name:'Mist boots', slot:5, recipe:{material:1, qty:2, cost:35}, stats:{stealth:5}},
   {name:'Jade ring', slot:6, recipe:{material:2, qty:2, cost:40}, stats:{dexterity:4}},
   {name:'Astral pendant', slot:7, recipe:{material:3, qty:1, cost:60}, stats:{drain:7}},
+  {name:'Tempered knife', slot:0, recipe:{material:0, qty:4, cost:20}, stats:{attack:3}},
+  {name:'Jade cutter', slot:0, recipe:{material:2, qty:1, cost:30}, stats:{attack:4}},
 ]
 export const legendary = [
   {id:0, name:'Bloodfang Blade', slot:0, stats:{attack:5, drain:15}, effects:{},

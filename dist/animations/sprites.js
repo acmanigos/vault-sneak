@@ -1,3 +1,4 @@
+import { byId } from '../data/world.js'
 import { units } from './sheets.js'
 import { state } from '../engine/state.js'
 
@@ -29,6 +30,9 @@ function actor(id,x,flip,ms,anim,phase){
   c.translate(x,116);
   c.scale(flip?-1:1,1);
   c.imageSmoothingEnabled=false;
+  // Enemy actors face left. Canvas restore keeps the tint off the hero and HUD.
+  const hue=flip && state.run && byId.get(state.run.mob)?.hue
+  if(hue)c.filter='hue-rotate('+hue+'deg) saturate(1.45) brightness(1.12)'
   c.drawImage(u.image,sx,sy,w,h,-w*z/2,-[64,65,115,84,64,104,64,84,64,64,84,81,84,91,84,65,114,65,65,63,82,84,64,64,64][id]*z,w*z,h*z);
   c.restore()
 }
