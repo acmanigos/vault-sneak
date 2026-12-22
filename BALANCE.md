@@ -27,3 +27,49 @@ Stronger builds cleared all 5,000 runs on each roster. Those builds leave little
 Start with the weapon gap. In Shadow Abyss, level 5 heroes with one training upgrade, Silk Cloak and Iron Dagger reached the boss 87.6% of the time in Classic. Switching only to Glass Saber increased overall clears from 9.2% to 74.4% in Classic and from 63.4% to 94.4% in Tactical. Dragon Vault uses a different loadout, so the cross-area difference alone cannot establish boss difficulty.
 
 Try a +3 or +4 attack weapon before changing boss health. Compare it with a dagger enhancement at the same acquisition cost. Track the number of runs needed to acquire each option and compare class results separately. On the light Classic Burning Citadel benchmark, Mage cleared 89 of 100 attempts and Assassin cleared 10. Investigate armor penetration and first-counter protection before increasing difficulty globally.
+
+## Phase 3.2 playtest
+
+The tables above document the earlier roster test. The results below use the new class stats, the same five classes and 100 seeded trials per class and mode. Each percentage covers 500 runs. These tests do not measure how quickly real players earn materials.
+
+### Weapon progression
+
+Two new Forge recipes fill the gap between the Iron dagger and Glass saber. They use saved relics, preserving the six original recipe IDs. The Tempered knife costs four Iron scraps and 20 gold. The Jade cutter costs one Jade idol and 30 gold.
+
+| Shadow Abyss, light build | Attack bonus | Classic clear | Tactical clear |
+| --- | ---: | ---: | ---: |
+| Iron dagger | 2 | 14.0% | 73.4% |
+| Tempered knife | 3 | 63.6% | 83.2% |
+| Jade cutter | 4 | 78.0% | 92.8% |
+| Glass saber | 5 | 92.4% | 98.0% |
+
+Run `node tools/balance.mjs 100 --lean`. For the other rows append `"--blade=Tempered knife"`, `"--blade=Jade cutter"` or `--saber`. The knife is the largest jump. Test its acquisition cost with real players before changing enemy HP.
+
+### Class changes
+
+Spellthief, Assassin and Rogue gain two max HP. Execute now triples damage below 40% enemy HP. Existing current HP stays unchanged when loading an active run. The light Classic Burning Citadel Assassin improved from 10 to 48 clears per 100 runs. Mage remained at 89. The gap is smaller but still substantial.
+
+### Optional Apex bosses
+
+After room two in Shadow Abyss or Dragon Vault, choose Apex to fight an elite boss with twice normal HP and +2 damage instead of the regular elite bonuses. The boss keeps elite loot and XP. Defeating it adds 60 gold to the unbanked haul. Slipping past it does not pay this bounty. Rest and regular elite routes are unchanged.
+
+| Standard equipped build | Classic clear | Tactical clear |
+| --- | ---: | ---: |
+| Shadow Abyss Apex | 61.2% | 79.8% |
+| Dragon Vault Apex | 83.4% | 86.2% |
+
+Run `node tools/balance.mjs 100 --apex`. Add `--full` to equip all six named legendaries, Void sigil and Astral pendant in Dragon Vault. This full loadout cleared every first-cycle run. Adding `--cycle=7` reduced full-loadout clears to 57.6% Classic and 86.8% Tactical. Separate a future legendary challenge from normal progression to avoid increasing difficulty for players without the set.
+
+## Phase 3.3 elemental comparisons
+
+The Phase 3.2 light benchmark and Phase 3.3 Neutral results matched across all five areas, classes and both modes. The comparison covers 5,000 simulated runs per version. Tactical Burning Citadel gives the light build an Ash dagger and Mist cloak, so both choices are available without changing gear.
+
+| Tactical Burning Citadel | Clears out of 500 | Clear rate |
+| --- | ---: | ---: |
+| Fire | 323 | 64.6% |
+| Neutral | 429 | 85.8% |
+| Frost | 477 | 95.4% |
+
+The Fire Wyrm resists Fire and is weak to Frost. Regular enemies also affect these full-run results. These trials use one matching piece per element. They do not predict how strong a two-piece set will be in every area.
+
+Run `node tools/balance.mjs 100 --lean` and repeat with `--element=Fire` or `--element=Frost`. An element filter only includes Tactical runs where the current loadout unlocks that element.
