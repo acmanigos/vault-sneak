@@ -1,0 +1,45 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vault Sneak · Thief's Hideout</title>
+<link rel="stylesheet" href="ui/game.css">
+<body>
+<main>
+<header>
+<h1>VAULT SNEAK</h1>
+<div id=bar>
+<strong id=gold>
+</strong>
+<button id=sound>Sound off</button>
+<button id=settingsBtn data-action="settings()">Settings</button>
+<button id=help aria-label="Guide">?</button>
+</div>
+</header>
+<div id=grid>
+<article>
+<section id=top>
+</section>
+<canvas width=360 height=138>
+</canvas>
+<section id=play>
+</section>
+</article>
+<aside id=panel>
+</aside>
+</div>
+<footer>
+<span id=save>
+</span>
+<span id=score>
+</span>
+</footer>
+</main>
+<input type=file hidden id=pick accept=".json,application/json">
+<dialog>
+<div class=row>
+<h2 id=heading>
+</h2>
+<button id=closeBtn>Close</button>
+</div>
+<div id=body>
+</div>
+</dialog>
+<script type="module" src="main.js"></script>
+</body></html>

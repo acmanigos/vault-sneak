@@ -1,0 +1,163 @@
+import { activeIds } from '../data/classes.js'
+import { currentHero } from '../engine/progression.js'
+import { loot, recipes, value } from '../data/items.js'
+import { rank } from './progression.js'
+import { areas, routes, byId } from '../data/world.js'
+import { chime } from './audio.js'
+import { state } from './state.js'
+import { rebuild, stats } from '../inventory/equipment.js'
+import { findGear, named } from '../inventory/loot.js'
+import { migrate } from '../saves/schema.js'
+import { modal } from '../ui/controls.js'
+import { render } from '../ui/presentation.js'
+
+
+function unlocked(i){
+  return !i||state.player.clears.some(n=>n>=i-1)
+}
+function pathChoice(elite){
+  if(!state.run||!state.run.clear||state.run.room>=3)return;
+  modal.close();
+  next(!!elite)
+}
+function block(){
+  if(!state.run||state.run.clear||!state.run.blocks||state.run.guard||state.run.freeze)return;
+  state.run.blocks--;
+  state.run.guard=true;
+  state.msg='Guard raised. The next hit in this room is blocked.';
+  render()
+}
+function heal(){
+  if(!state.run||state.run.clear||!state.run.potions||state.run.hp>=stats()[1])return;
+  state.run.potions--;
+  state.run.hp=Math.min(stats()[1],state.run.hp+4);
+  state.msg='Drank a potion.';
+  render()
+}
+function begin(i){
+  if(state.run||!unlocked(i))return;
+  modal.close();
+  state.player.area=i;
+  state.run={room:0,gold:0,xp:0,completed:0,legacy:false,bag:[],hp:stats()[1],stones:2+(currentHero().traits.stones??0)};
+  migrate();
+  next()
+}
+function next(elite=false){
+  if(!state.run||state.run.room>=3||state.run.room&&!state.run.clear)return;
+  if(state.run.room&&!elite)state.run.hp=Math.min(stats()[1],state.run.hp+2);
+  state.run.room++;
+  let pool=routes[state.player.area].slice(0,-1).filter(m=>m!==state.run.mob);
+  state.run.mob=state.run.room===3?routes[state.player.area].at(-1):pool[Math.floor(Math.random()*pool.length)];
+  if(!state.player.seen.includes(state.run.mob))state.player.seen.push(state.run.mob);
+  state.run.life=state.run.max=[[4,5,9],[6,8,13],[10,13,20],[14,18,26],[18,23,34]][state.player.area][state.run.room-1];
+  const hp=byId.get(state.run.mob).hp;
+  if(hp)state.run.life=state.run.max=hp;
+  if(state.player.cycle)state.run.life=state.run.max=Math.ceil(state.run.max*(1+.45*state.player.cycle));
+  state.run.lastDamage=state.run.lastHit=0;
+  state.run.elite=elite;
+  if(elite)state.run.life=state.run.max=Math.ceil(state.run.max*1.25);
+  for(const i of activeIds(currentHero()))state.run['cd'+i]=0
+  Object.assign(state.run,{shell:0,chill:0,guard:false,turn:0,blocks:1+(currentHero().traits.blocks??0),freeze:!!currentHero().traits.freeze,backstab:true});
+  state.run.alert=0;
+  state.run.success=0;
+  state.run.left=3;
+  state.run.slow=false;
+  state.run.bet=false;
+  state.run.clear=false;
+  state.msg='Steal in green. Gold gives two drops and no alert.';
+  state.mode='';
+  render()
+}
+function slip(){
+  if(!state.run||state.run.clear||state.run.success<(state.run.room===3?2:1))return;
+  state.run.left=0;
+  state.msg='Escaped unnoticed.';
+  resolveRoom();
+  render()
+}
+function retry(){
+  if(!state.run||state.run.clear||state.run.left||state.run.hp<=1)return;
+  state.run.hp--;
+  state.run.left=3;
+  state.run.alert=0;
+  state.msg='Lock reset. −1 HP.';
+  render()
+}
+function resolveRoom(){
+  if(!state.run.left&&!state.run.clear){
+    if(state.run.life&&state.run.success<(state.run.room===3?2:1)){
+      state.msg+=' Lock jammed. Fight, retry or extract.';
+      return
+    }
+    state.run.clear=true;
+    state.run.completed++;
+    findGear();
+    let gain=([9,12,20][state.run.room-1]+state.player.area*6)+(state.run.elite?10:0);
+    gain=Math.ceil(gain*(1+.25*state.player.cycle));
+    state.run.xp+=gain;
+    state.msg+=' +'+gain+' XP.';
+    if(state.run.room===3&&(state.run.completed===3||state.run.legacy)){
+      let extra=10+10*state.player.area;
+      state.run.gold+=extra;
+      state.msg+=' +'+extra+' gold.';
+      if(!state.player.clears.includes(state.player.area)){
+        state.player.clears.push(state.player.area);
+        state.run.bag.push(state.player.area+1);
+        state.run.xp+=15;
+        state.msg+=' First clear! +15 XP and '+loot[state.player.area+1]+'. '+(areas[state.player.area+1]?areas[state.player.area+1]+' unlocked.':'Final vault cleared!');
+        state.run.bet=true
+      }
+    }
+  }
+}
+function home(ok){
+  if(state.duel)return;
+  let total=state.run.gold;
+  if(ok){
+    for(let a of state.run.finds){
+      let idx=named(a);
+      if(idx>=0&&!state.player.book.includes(idx))state.player.book.push(idx);
+      state.player.owned.push(recipes+state.player.relics.length);
+      state.player.relics.push(a)
+    }
+    rebuild();
+    let before=rank();
+    state.player.xp+=state.run.xp;
+    state.player.gold+=total;
+    state.run.bag.forEach(i=>state.player.stash[i]++);
+    state.player.best=Math.max(state.player.best,total);
+    state.player.wins++;
+    state.msg='Banked '+total+' gold and '+state.run.bag.length+' materials. Gear found: '+state.run.finds.length+'. +'+state.run.xp+' XP.'+(rank()>before?' Level up! Now level '+rank()+'. +'+(2*(rank()-before))+' SP per class.':'');
+    chime(523,784,1047)
+  }
+else{
+    state.msg='Captured! Lost '+total+' gold, '+state.run.bag.length+' materials, '+state.run.finds.length+' pieces of gear and '+state.run.xp+' XP. Your stash is safe.';
+    chime(200,120)
+  }
+  state.run=null;
+  state.mode='';
+  state.filterSlot=-1;
+  state.tab=ok&&!state.player.owned.some(i=>i>=recipes)?1:0;
+  render()
+}
+function drop(){
+  let best=0;
+  for(let i=0;i<=stats()[4]+Math.floor(state.player.area/2);i++){
+    let n=Math.random()*100;
+    best=Math.max(best,[50,75,90,97,99.5,100].findIndex(x=>n<x))
+  }
+  best=Math.min(best,state.player.area+2);
+  state.run.bag.push(best);
+  state.run.gold+=Math.ceil(value[best]/2);
+  return loot[best]
+}
+function gamble(){
+  if(!state.run||state.run.bet||!state.run.bag.length)return;
+  state.run.bet=true;
+  let lost=state.run.bag.pop();
+  state.run.gold-=Math.ceil(value[lost]/2);
+  state.msg='Gambled '+loot[lost]+'. '+(Math.random()<.5?'Lost it.':'Won '+drop()+'!');
+  render()
+}
+
+export { rank, unlocked, pathChoice, block, heal, begin, next, slip, retry, resolveRoom, home, drop, gamble }

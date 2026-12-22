@@ -1,0 +1,80 @@
+import { activeIds, heroes } from '../data/classes.js'
+import { currentHero } from '../engine/progression.js'
+import { starterTrees } from '../engine/progression.js'
+import { gear, legends, recipes, slots } from '../data/items.js'
+import { levels, byId } from '../data/world.js'
+import { state } from '../engine/state.js'
+
+function fresh(){
+  return {book:[],trees:starterTrees(),xp:0,seen:[],gold:15,stash:[2,0,0,0,0,0],owned:[],wear:Array(slots.length).fill(-1),wins:0,kills:0,best:0,level:0,run:null,area:0,clears:[],hero:0,relics:[],workshop:[0,0,0],upgrades:{},cycle:0}
+}
+// Phase 1 wrote five levels per tree. Append unlearned levels only.
+function extendTrees(obj){
+  if(!Array.isArray(obj.trees))return
+  obj.trees.forEach((tree,h)=>{
+    if(!heroes[h]||!Array.isArray(tree?.lv)||tree.lv.length<5)return
+    while(tree.lv.length<heroes[h].skills.length)tree.lv.push(0)
+  })
+}
+function normalize(obj){
+  const t={...fresh(),...obj};
+  while(t.wear.length<slots.length)t.wear.push(-1);
+  extendTrees(t)
+  return t
+}
+function checkSave(obj){
+  const int=(v,max=1e10)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
+  const array=(v,n,fn)=>Array.isArray(v)&&v.length===n&&v.every(fn);
+  const item=a=>Array.isArray(a)&&a.length===12&&typeof a[0]==='string'&&/^[a-zA-Z0-9 +'-]{1,80}$/.test(a[0])&&int(a[1],slots.length-1)&&int(a[2],5)&&a.slice(1).every(v=>int(v,200));
+  function need(b){if(!b)throw Error('Invalid save')}
+  need(obj&&typeof obj==='object'&&Object.keys(obj).every(k=>Object.hasOwn(fresh(),k)));
+  need(['gold','xp','level','wins','kills','best','cycle'].every(k=>int(obj[k]))&&int(obj.level,5)&&int(obj.hero,heroes.length-1)&&int(obj.area,4));
+  need(array(obj.stash,6,v=>int(v))&&array(obj.workshop,3,v=>int(v,3)));
+  need(Array.isArray(obj.relics)&&obj.relics.length<=20000&&obj.relics.every(a=>a===null||item(a)));
+  const list=gear.slice(0,recipes).concat(obj.relics);
+  need(Array.isArray(obj.owned)&&obj.owned.every(j=>int(j)&&list[j])&&new Set(obj.owned).size===obj.owned.length);
+  need(array(obj.wear,slots.length,(j,i)=>j===-1||obj.owned.includes(j)&&list[j][1]===i));
+  need(Array.isArray(obj.seen)&&obj.seen.every(i=>byId.has(i))&&Array.isArray(obj.clears)&&obj.clears.every(i=>int(i,4)));
+  need(obj.upgrades&&Object.getPrototypeOf(obj.upgrades)===Object.prototype&&Object.entries(obj.upgrades).every(([i,n])=>/^\d+$/.test(i)&&obj.owned.includes(+i)&&int(n,10)));
+  const run=obj.run;
+  if(run!==null){
+    const hero=heroes[obj.hero]
+    need(run&&Object.keys(run).filter(key=>key.startsWith('cd')).every(key=>
+      activeIds(hero).some(i=>key==='cd'+i && int(run[key],hero.skills[i].cd))))
+    need(run&&typeof run==='object'&&Object.entries(run).every(([k,v])=>['bag','finds'].includes(k)||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<1e9));
+    need(['room','hp','left','mob','max','life','alert','success','gold','xp','stones','turn','completed','blocks','potions'].every(k=>int(run[k])));
+    need(run.room>=1&&run.room<=3&&byId.has(run.mob)&&(run.hp>0||run.duel===true&&run.life>0&&!run.clear)&&run.max>0&&run.life<=run.max&&run.left<=3);
+    need(Array.isArray(run.bag)&&run.bag.every(i=>int(i,5))&&Array.isArray(run.finds)&&run.finds.every(item))
+  }
+  if(obj.book===undefined)obj.book=[]
+  need(Array.isArray(obj.book)&&obj.book.length<=legends.length&&obj.book.every(i=>int(i,legends.length-1))&&new Set(obj.book).size===obj.book.length)
+  if(obj.trees===undefined)obj.trees=starterTrees()
+  extendTrees(obj)
+  const budget=2*levels.filter(x=>obj.xp>=x).length
+  need(array(obj.trees,heroes.length,(t,h)=>{
+    const {skills}=heroes[h]
+    return t && array(t.lv,skills.length,(v,i)=>int(v,skills[i].max) &&
+      (!v || skills[i].requires==null || t.lv[skills[i].requires]>0)) &&
+      t.lv[0]>0 && t.lv.reduce((a,b)=>a+b,0)<=budget &&
+      Array.isArray(t.bar) && t.bar.length<=3 && new Set(t.bar).size===t.bar.length &&
+      t.bar.every(i=>int(i,skills.length-1)&&skills[i].cd&&t.lv[i])
+  }))
+  return obj
+}
+function migrate(){
+  if(!state.run)return;
+  state.run.xp??=0;
+  state.run.success??=0;
+  state.run.completed??=0;
+  state.run.legacy??=true;
+  state.run.finds??=[];
+  state.run.blocks??=1+(currentHero().traits.blocks??0);
+  state.run.potions??=state.player.workshop[1];
+  state.run.turn??=0;
+  state.run.backstab??=true;
+  state.run.elite??=false;
+  state.run.guard??=false;
+  state.run.freeze??=!!currentHero().traits.freeze;
+}
+
+export { fresh, normalize, checkSave, migrate }
