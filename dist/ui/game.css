@@ -169,3 +169,11 @@ dialog{padding:15px}
 .combatGuide p{margin:5px 0}
 .effectRow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}
 .effectRow span{background:#353052;border:1px solid #655985;padding:3px 7px;border-radius:6px;color:#fff;font-size:12px}
+
+.attune { margin: 14px 0; padding: 12px; border: 1px solid #594b76; border-radius: 8px; background: #17132a }
+.attune div { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px 0 }
+.attune button { padding: 8px 11px; font-size: 13px }
+.attune button[aria-pressed=true] { background: #82e2c9; color: #172532; box-shadow: 0 3px #397674 }
+.attune summary { cursor: pointer; margin-top: 9px; color: #ffe0aa; font-size: 13px }
+.weakness { color: #8aeac7 }
+.resist { color: #ffab98 }

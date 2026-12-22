@@ -59,3 +59,17 @@ After room two in Shadow Abyss or Dragon Vault, choose Apex to fight an elite bo
 | Dragon Vault Apex | 83.4% | 86.2% |
 
 Run `node tools/balance.mjs 100 --apex`. Add `--full` to equip all six named legendaries, Void sigil and Astral pendant in Dragon Vault. This full loadout cleared every first-cycle run. Adding `--cycle=7` reduced full-loadout clears to 57.6% Classic and 86.8% Tactical. Separate a future legendary challenge from normal progression to avoid increasing difficulty for players without the set.
+
+## Phase 3.3 elemental comparisons
+
+The Phase 3.2 light benchmark and Phase 3.3 Neutral results matched across all five areas, classes and both modes. The comparison covers 5,000 simulated runs per version. Tactical Burning Citadel gives the light build an Ash dagger and Mist cloak, so both choices are available without changing gear.
+
+| Tactical Burning Citadel | Clears out of 500 | Clear rate |
+| --- | ---: | ---: |
+| Fire | 323 | 64.6% |
+| Neutral | 429 | 85.8% |
+| Frost | 477 | 95.4% |
+
+The Fire Wyrm resists Fire and is weak to Frost. Regular enemies also affect these full-run results. These trials use one matching piece per element. They do not predict how strong a two-piece set will be in every area.
+
+Run `node tools/balance.mjs 100 --lean` and repeat with `--element=Fire` or `--element=Frost`. An element filter only includes Tactical runs where the current loadout unlocks that element.

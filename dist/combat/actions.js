@@ -5,7 +5,9 @@ import { currentHero } from '../engine/progression.js'
 import { heroHit, skillEffects, talent, tree } from '../characters/skills.js'
 import { counter, damage } from './damage.js'
 import { cast, intent, threat } from './monsters.js'
-import { enemies, traits } from '../data/world.js'
+import { strength, matchup, elementalDamage } from '../data/elements.js'
+import { gear } from '../data/items.js'
+import { byId, enemies, traits } from '../data/world.js'
 import { chime } from '../engine/audio.js'
 import { drop, resolveRoom } from '../engine/dungeon.js'
 import { state } from '../engine/state.js'
@@ -69,6 +71,10 @@ function move(a,skill=-1,automatic=false){
       state.duel.crown=crown
     }
     if(r.tactical){
+      const delta=matchup(byId.get(r.mob),r.element,strength(r.element,state.player.wear,gear))
+      const adjusted=elementalDamage(amount,delta)
+      if(adjusted!==amount)log.push({side:'hero',id:delta>0?'Weakness':'Resistance',amount:adjusted-amount})
+      amount=adjusted
       const result=heroStrike(r,hero,skill,amount,critical,log)
       amount=result.hits.reduce((sum,n)=>sum+n,0)
       st[6]=Math.min(50,st[6]+result.drain)
