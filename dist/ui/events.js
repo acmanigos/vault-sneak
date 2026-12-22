@@ -1,3 +1,4 @@
+import { pickRecipe, selectMaterial } from './workshop.js'
 import { forgeView, forgeChoice, forgeRoll } from './reforge.js'
 import { refundSkills, selectHero, slotSkill, trainSkill } from '../characters/skills.js'
 import { move } from '../combat/actions.js'
@@ -14,6 +15,7 @@ import { choose, classesMenu, journal, legendBook, routeMenu, skillMenu } from '
 import { render, switchTab } from './screen.js'
 
 const actions = {
+  pickRecipe, selectMaterial, recipeGroup: group=>pickRecipe(group),
   forgeView, forgeChoice, forgeRoll,
   settings, switchSave, exportSave, askReset, commitChange, trainSkill, slotSkill, refundSkills, move, selectHero, facility, journal, inspectGear, enhance, salvage, pathChoice, block, heal, slotDetail, legendBook, trade, begin, choose, classesMenu, skillMenu, switchTab, craft, forgeExtra, retry, startBattle, slip, home, routeMenu, gamble,
   pickBackup: () => $('pick').click(),

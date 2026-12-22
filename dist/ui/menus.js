@@ -11,7 +11,7 @@ import { byId, monsterCount, areas, enemies, levels, routes, tips, traits } from
 import { campfireHeal, rank, unlocked, apexAvailable } from '../engine/dungeon.js'
 import { state } from '../engine/state.js'
 import { stats } from '../inventory/equipment.js'
-import { ownedRelic, relicRemaining, named, wearing } from '../inventory/loot.js'
+import { skillOdds, ownedRelic, relicRemaining, named, wearing } from '../inventory/loot.js'
 import { button, modal, row, show } from './controls.js'
 import { glyph } from './gear.js'
 
@@ -28,7 +28,7 @@ function skillMenu(){
   (!unlockedSkill(i)?'<p>Learn '+talent(requires).name+' first</p>':(n<max?button(n?'Upgrade · 1 SP':'Learn · 1 SP','trainSkill('+i+')','mint',points()<1):'<small>Max level</small>'))+
   (n&&cd?button(on?'Unequip':t.bar.length===3?'Slots full':'Equip','slotSkill('+i+')','',!on&&t.bar.length===3):'')+'</section>'
   }
-  show(classes[state.player.hero][0]+' skills','<p><strong>'+points()+' SP available</strong> · +2 per level · '+t.bar.length+'/3 equipped</p><p>Each class has its own points. Active skills replace your attack. Attacks and steals tick cooldowns down. Skills refresh each room.</p><div class=branches>'+[0,1,2,4,3,...t.lv.slice(5).map((_,i)=>5+i)].map(node).join('')+'</div><p>Unequip a skill to free a slot. Reset refunds this class’s points and keeps its starting skill.</p>'+button('Reset this tree','refundSkills()'))
+  show(classes[state.player.hero][0]+' skills','<p><strong>'+points()+' SP available</strong> · +2 per level · '+t.bar.length+'/3 equipped</p><p>Auto-battle has a '+skillOdds()+'% chance each turn to use one random ready skill from your equipped slots. With none ready, you attack normally. Learned passives work automatically. Attacks and steals tick cooldowns down. Skills refresh each room.</p><div class=branches>'+[0,1,2,4,3,...t.lv.slice(5).map((_,i)=>5+i)].map(node).join('')+'</div><p>Unequip a skill to free a slot. Reset refunds this class’s points and keeps its starting skill.</p>'+button('Reset this tree','refundSkills()'))
   modal.scrollTop=scroll
 }
 function heroBar(){
