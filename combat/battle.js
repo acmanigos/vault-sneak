@@ -1,3 +1,4 @@
+import { plan } from './tactics.js'
 import { tree } from '../characters/skills.js'
 import { move } from './actions.js'
 import { intent } from './monsters.js'
@@ -28,7 +29,7 @@ function startBattle(){
 function battleRound(now){
   const pool=tree().bar.filter(i=>!state.run['cd'+i])
   const skill=pool.length&&Math.random()*100<skillOdds()?pool[Math.floor(Math.random()*pool.length)]:-1
-  state.duel={start:now,skill,hp:state.run.hp,life:state.run.life,reply:intent(),stop:state.run.freeze?'Frozen':state.run.guard?'Blocked':state.run.turn%3===2?'Recover':'',round:(state.run.rounds||0)+1}
+  state.duel={start:now,skill,hp:state.run.hp,life:state.run.life,reply:intent(),stop:state.run.freeze?'Frozen':state.run.guard?'Blocked':plan(state.run).rest?'Recover':'',round:(state.run.rounds||0)+1}
   state.run.rounds=state.duel.round
   move(1,skill,true)
   state.stamp=now

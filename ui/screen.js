@@ -1,3 +1,4 @@
+import { badges } from './tactics.js'
 import { points } from '../characters/skills.js'
 import { counter, damage } from '../combat/damage.js'
 import { intent } from '../combat/monsters.js'
@@ -24,7 +25,7 @@ function render(){
   $('gold').textContent='● '+state.player.gold+' gold';
   $('score').textContent='Best haul '+state.player.best+'  ·  '+state.player.kills+' kills · '+state.player.seen.length+'/'+monsterCount+' foes seen · '+state.player.clears.length+'/5 dungeons cleared';
   let st=stats(),homeView=!state.run;
-  $('top').innerHTML=homeView?'<label>HOME BASE</label>'+row('Thief’s Hideout','Your loot and equipment are safe here.',button('Map','choose()')):'<label>'+areas[state.player.area].toUpperCase()+'  /  ROOM '+state.run.room+' OF 3</label>'+row((state.run.elite?'Elite ':'')+enemies[state.run.mob]+(state.run.room===3?' · Boss':''),state.run.life+' / '+state.run.max+' HP · '+traits[state.run.mob]+' · '+(state.run.clear?'Cleared':state.run.life<=damage()?'Finishing strike':((state.run.freeze?'Frozen':state.run.guard?'Guarded · '+intent():intent())+' · Counter −'+counter()+' HP')),'<strong>♥ '+state.run.hp+'/'+st[1]+'</strong>');
+  $('top').innerHTML=homeView?'<label>HOME BASE</label>'+row('Thief’s Hideout','Your loot and equipment are safe here.',button('Map','choose()')):'<label>'+areas[state.player.area].toUpperCase()+'  /  ROOM '+state.run.room+' OF 3</label>'+row((state.run.apex?'Apex ':state.run.elite?'Elite ':'')+enemies[state.run.mob]+(state.run.room===3?' · Boss':''),state.run.life+' / '+state.run.max+' HP · '+traits[state.run.mob]+' · '+(state.run.clear?'Cleared':!state.run.tactical&&state.run.life<=damage()?'Finishing strike':((state.run.freeze?'Frozen':state.run.guard?'Guarded · '+intent():intent())+' · Counter −'+counter()+' HP')),'<strong>♥ '+state.run.hp+'/'+st[1]+'</strong>');
   let summary='<div class=stats>'+st.map((v,i)=>'<div><b>'+v+'</b><small>'+labels[i]+'</small></div>').join('')+'</div>';
   let actions='',panel='';
   if(homeView){
@@ -42,6 +43,7 @@ function render(){
     if(state.run.bag.length&&!state.run.bet)panel+='<div class=actions>'+button('Gamble last item','gamble()')+'</div><p style="margin-top:10px">50% chance of losing it and its gold.</p>'
   }
   $('panel').innerHTML=panel;
+  if(state.run?.tactical)$('top').innerHTML+=badges()
   $('play').innerHTML=actions+'<p id=msg role=status>'+(state.msg||(state.run?'Time your steal in green. Gold gives two drops.':state.player.owned.length?'Choose a dungeon when ready.':'Start at the forge or take your chances unarmed.'))+'</p>';
   bindGrid();
 }

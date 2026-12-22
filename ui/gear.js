@@ -1,3 +1,4 @@
+import { elements } from '../data/elements.js'
 import { colors, families, gear, labels, legends, loot, rarity, recipes, slots } from '../data/items.js'
 import { state } from '../engine/state.js'
 import { equip, sets, weapon } from '../inventory/equipment.js'
@@ -104,7 +105,7 @@ function bindGrid(){
 
 function bonus(a){
   const i=named(a);
-  return a.slice(5).map((v,i)=>v?'+'+v+' '+labels[i]:'').filter(Boolean).join(' · ')+(i<0?'':' · ✦ '+legends[i][2])
+  return elements[a[2]]+' · '+a.slice(5).map((v,i)=>v?'+'+v+' '+labels[i]:'').filter(Boolean).join(' · ')+(i<0?'':' · ✦ '+legends[i][2])
 }
 
 function revealLoot(a, special) {

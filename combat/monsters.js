@@ -1,3 +1,5 @@
+import { plan } from './tactics.js'
+import { value } from './status.js'
 import { byId } from '../data/world.js'
 import { state } from '../engine/state.js'
 
@@ -14,7 +16,7 @@ export function skillInfo(id){
   return name+' · '+handlers[type].describe(amount)
 }
 export function intent(){
-  return ['Strike',byId.get(state.run.mob).skill.name,'Recover'][state.run.turn%3]
+  return plan(state.run).name
 }
 export function cast(){
   const {name,type,amount}=byId.get(state.run.mob).skill
@@ -23,9 +25,10 @@ export function cast(){
 }
 export function threat(life){
   const r=state.run
-  if(r.guard||r.freeze||r.turn%3===2)return 0
+  const action=plan(r)
+  if(r.guard||r.freeze||action.rest||value(r,'foe','freeze')||value(r,'foe','stun'))return 0
   const {skill,trait}=byId.get(r.mob)
-  const bonus=r.turn%3===1?(handlers[skill.type].counter?.(skill.amount)??1):0
-  return [1,2,2,3,4][state.player.area]+state.player.cycle+Number(r.elite)+bonus+
+  const bonus=action.signature?(handlers[skill.type].counter?.(skill.amount)??1):action.bonus??0
+  return [1,2,2,3,4][state.player.area]+state.player.cycle+(r.apex?2:Number(r.elite))+bonus+value(r,'hero','break')+
     Number(trait==='Furious'&&2*life<r.max)
 }

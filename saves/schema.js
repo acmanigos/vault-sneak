@@ -1,3 +1,5 @@
+import { strength } from '../data/elements.js'
+import { validStatus } from '../combat/status.js'
 import { activeIds, heroes } from '../data/classes.js'
 import { currentHero } from '../engine/progression.js'
 import { starterTrees } from '../engine/progression.js'
@@ -38,10 +40,13 @@ function checkSave(obj){
   need(obj.upgrades&&Object.getPrototypeOf(obj.upgrades)===Object.prototype&&Object.entries(obj.upgrades).every(([i,n])=>/^\d+$/.test(i)&&obj.owned.includes(+i)&&int(n,10)));
   const run=obj.run;
   if(run!==null){
+    need(run&&validStatus(run))
+    need(run.element===undefined || (run.tactical && strength(run.element,obj.wear,list)>0))
+    need(run.apex===undefined||run.apex===true&&run.elite===true&&run.room===3&&obj.area>=3)
     const hero=heroes[obj.hero]
     need(run&&Object.keys(run).filter(key=>key.startsWith('cd')).every(key=>
       activeIds(hero).some(i=>key==='cd'+i && int(run[key],hero.skills[i].cd))))
-    need(run&&typeof run==='object'&&Object.entries(run).every(([k,v])=>['bag','finds'].includes(k)||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<1e9));
+    need(run&&typeof run==='object'&&Object.entries(run).every(([k,v])=>['bag','finds','effects'].includes(k)||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<1e9));
     need(['room','hp','left','mob','max','life','alert','success','gold','xp','stones','turn','completed','blocks','potions'].every(k=>int(run[k])));
     need(run.room>=1&&run.room<=3&&byId.has(run.mob)&&(run.hp>0||run.duel===true&&run.life>0&&!run.clear)&&run.max>0&&run.life<=run.max&&run.left<=3);
     need(Array.isArray(run.bag)&&run.bag.every(i=>int(i,5))&&Array.isArray(run.finds)&&run.finds.every(item))

@@ -1,9 +1,13 @@
+import { startTurn, apply } from './status.js'
+import { plan, heroStrike, react, strike, updateRage } from './tactics.js'
 import { activeIds } from '../data/classes.js'
 import { currentHero } from '../engine/progression.js'
 import { heroHit, skillEffects, talent, tree } from '../characters/skills.js'
 import { counter, damage } from './damage.js'
 import { cast, intent, threat } from './monsters.js'
-import { enemies, traits } from '../data/world.js'
+import { strength, matchup, elementalDamage } from '../data/elements.js'
+import { gear } from '../data/items.js'
+import { byId, enemies, traits } from '../data/world.js'
 import { chime } from '../engine/audio.js'
 import { drop, resolveRoom } from '../engine/dungeon.js'
 import { state } from '../engine/state.js'
@@ -32,11 +36,31 @@ function move(a,skill=-1,automatic=false){
     return
   }
   for(const i of activeIds(currentHero()))state.run['cd'+i]=Math.max(0,(state.run['cd'+i]||0)-1)
+  const r=state.run, hero=state.player.hero, log=[]
+  state.combatLog=log
+  state.lastCrit=false
+  state.lastSkill=-1
+  const heroTurn=r.tactical?startTurn(r,'hero',stats()[1],a!==0,log):null
+  const skipped=heroTurn?.skip
+  if(skipped){
+    skill=-1
+    if(automatic)state.duel.skill=-1
+    else manual.skill=-1
+  }
   const used=skill>=0,effect=skillEffects(skill)
   if(used)state.run['cd'+skill]=talent(skill).cd
   state.stamp=now;
-  if(a===1||a===3){
+  if(skipped){
+    state.msg=skipped+'! '
+    attack=true
+    hit=true
+    r.lastDamage=0
+    log.push({side:'hero',id:skipped,amount:0})
+    if(automatic)Object.assign(state.duel,{wound:r.life,healed:r.hp,skip:skipped})
+  }else if(a===1||a===3){
     let st=stats(),critical=Math.random()*100<st[5],amount=((used?heroHit(skill):damage())+(a===3?(currentHero().traits.backstab??1):0))*(critical?2:1);
+    state.lastCrit=critical
+    state.lastSkill=skill
     const boss=power('bossMultiplier'),repeat=power('repeat')
     const crown=state.run.room===3&&!!boss
     if(crown)amount=Math.round(amount*boss.value)
@@ -46,10 +70,22 @@ function move(a,skill=-1,automatic=false){
       state.duel.twice=twice;
       state.duel.crown=crown
     }
+    if(r.tactical){
+      const delta=matchup(byId.get(r.mob),r.element,strength(r.element,state.player.wear,gear))
+      const adjusted=elementalDamage(amount,delta)
+      if(adjusted!==amount)log.push({side:'hero',id:delta>0?'Weakness':'Resistance',amount:adjusted-amount})
+      amount=adjusted
+      const result=heroStrike(r,hero,skill,amount,critical,log)
+      amount=result.hits.reduce((sum,n)=>sum+n,0)
+      st[6]=Math.min(50,st[6]+result.drain)
+      if(automatic)state.duel.hits=result.hits
+    }
     let drain=Math.floor(Math.min(amount,state.run.life)*st[6]/100+(state.run.drain||0));
     state.run.drain=((state.run.drain||0)+Math.min(amount,state.run.life)*st[6]/100)%1;
     let healBy=effect.heal??0
-    state.run.hp=Math.min(st[1],state.run.hp+drain+healBy);
+    const healed=Math.min(st[1],r.hp+drain+healBy)
+    if(r.tactical&&healed>r.hp)log.push({side:'hero',id:'Heal',amount:healed-r.hp})
+    r.hp=healed
     state.run.life=Math.max(0,state.run.life-amount);
     attack=true;
     state.msg=(twice?repeat.name+' ×2! ':'')+(crown?boss.name+'! ':'')+(used?talent(skill).name+'! ':'')+(critical?'Critical! ':'')+'Dealt '+amount+' damage. '+(drain?'Drained '+drain+' HP. ':'');
@@ -60,13 +96,8 @@ function move(a,skill=-1,automatic=false){
     state.run.shell=0;
     state.run.backstab=false;
     state.run.lastDamage=amount;
-    if(!state.run.life){
-      state.player.kills++;
-      state.msg+='Defeated '+enemies[state.run.mob]+'! ';
-      let won=[];
-      while(state.run.left>0){won.push(drop());state.run.left--}
-      state.msg+=won.join(', ');
-    }else hit=true
+    if(r.tactical)react(r,'foe',amount,hero,log)
+    hit=!!r.life
   }
 else{
     let d=Math.abs(pos(now)-50);
@@ -86,26 +117,50 @@ else{
     }
     if(state.run.alert>=76)hit=true
   }
-  if(hit&&effect.stun){
+  const actionPlan=plan(r)
+  const foeTurn=hit&&r.hp>0&&r.tactical?startTurn(r,'foe',r.max,!actionPlan.rest&&!effect.stun&&!r.guard&&!r.freeze,log):null
+  if(hit&&(effect.stun||foeTurn?.skip||r.hp<=0)){
     blow=0;
     state.run.turn++;
-    state.msg+=' Stunned! Counter cancelled.'
+    const reason=r.hp<=0?'No counter':foeTurn?.skip||'Stunned'
+    state.msg+=' '+reason+'! Counter cancelled.'
+    if(automatic)state.duel.stop=reason
+    if(foeTurn?.skip)log.push({side:'foe',id:reason,amount:0})
   }
 else if(hit){
     blow=Math.max(0,threat(state.run.life)-(effect.reduce??0));
     let frozen=state.run.freeze;
-    if(state.run.freeze)state.run.freeze=false;else if(state.run.guard&&state.run.turn%3!==2)state.run.guard=false;
+    if(state.run.freeze)state.run.freeze=false;else if(state.run.guard&&!actionPlan.rest)state.run.guard=false;
     const dodge=power('dodge')
     if(blow&&dodge&&Math.random()<dodge.value){
       blow=0;
       state.msg+=' Dodged!';
       if(automatic)state.duel.stop='Dodged'
     }
+    if(r.tactical&&blow){
+      const hits=strike(r,'foe',blow,actionPlan,log)
+      blow=hits.reduce((sum,n)=>sum+n,0)
+      if(automatic)state.duel.enemyHits=hits
+    }
     state.run.hp-=blow;
     state.run.alert=0;
-    const action=blow&&state.run.turn%3===1?cast():intent();
+    const action=blow&&actionPlan.signature?cast():intent();
+    if(r.tactical&&blow){
+      apply(r,'foe',actionPlan.apply,log)
+      react(r,'hero',blow,hero,log)
+    }
     state.run.turn++;
     state.msg+=blow?' '+action+' hit for '+blow+' HP.':frozen?' Frozen!':' No damage taken.'
+  }
+  heroTurn?.finish()
+  foeTurn?.finish()
+  updateRage(r)
+  if(!r.life){
+    state.player.kills++
+    state.msg+='Defeated '+enemies[r.mob]+'! '
+    const won=[]
+    while(r.left>0){won.push(drop());r.left--}
+    state.msg+=won.join(', ')
   }
   const revive=power('revive')
   if(state.run.hp<=0&&!state.run.reborn&&revive){
