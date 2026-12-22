@@ -1,3 +1,8 @@
+import { forgeLink } from './reforge.js'
+import { dustYield } from '../inventory/reforge.js'
+import { bossRelics, relicOf } from '../data/relics.js'
+import { economy, upgradeOffer } from '../data/progression.js'
+import { monsters, areas } from '../data/world.js'
 import { elements } from '../data/elements.js'
 import { colors, families, gear, labels, legends, loot, rarity, recipes, slots } from '../data/items.js'
 import { state } from '../engine/state.js'
@@ -20,12 +25,30 @@ function compare(a){
   if(deltaHp||deltaAtk)changes.push('Set change '+(deltaHp>0?'+':'')+deltaHp+' HP / '+(deltaAtk>0?'+':'')+deltaAtk+' ATK');
   return '<p>Compared with '+(old[0]||'empty slot')+'</p><p>'+(changes.join(' · ')||'Same stats')+'</p>'
 }
-function inspectGear(i){
+function upgradePanel(i,a){
+  if(a[1]!==0)return ''
+  const offer=upgradeOffer(state.player,i,a[2])
+  if(!offer)return '<p>Maximum enhancement</p>'
+  if(offer.locked)return '<p>Upgrade the Blacksmith in Base to enhance further.</p>'
+  const {target,chance,gold,shards,ready,attempt}=offer
+  const name=elements[a[2]]
+  const pool=monsters.filter(m=>m.resist===name)
+  const sources=pool.filter(m=>state.player.seen.includes(m.id))
+  const hint=sources.length?sources.map(m=>m.name+' ('+areas[m.area]+')').join(', '):
+    'Look for '+name+' resistance in '+[...new Set(pool.map(m=>areas[m.area]))].join(', ')+'.'
+  return '<div class=line><label>WEAPON +'+target+' · '+chance+'% SUCCESS</label>'+
+    '<p>+1% critical chance'+(target%3===1?' and +1 ATK':'')+'</p>'+
+    (shards?'<details><summary>'+name+' shards · '+(state.player.shards?.[a[2]]??0)+'/'+shards+
+      ' required</summary><p>'+hint+'</p></details>':'')+
+    (chance<100?'<p>Failure costs shards only. Attempt '+attempt+' of '+economy.guaranteedAttempt+'. The last attempt is guaranteed.</p>':'')+
+    button('Enhance · '+gold+' gold','enhance('+i+')','',!ready)+'</div>'
+}
+function inspectGear(i,note=''){
   if(state.run||!state.player.owned.includes(i))return;
-  let a=weapon(i),worn=state.player.wear.includes(i),n=state.player.upgrades[i]||0,cost=25*(n+1),limit=[0,3,6,10][state.player.workshop[0]];
+  const a=weapon(i),worn=state.player.wear.includes(i)
   show(slots[a[1]],'<div class=reveal style="--shine:'+colors[a[2]]+'"><div>'+glyph(a[1])+'</div><label>'+families[a[2]]+' set · '+(i>=recipes&&!a[4]?rarity[a[2]]:'Crafted')+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a)+'</p></div>'+(worn?'<p>Equipped</p>':compare(a))+'<div class=actions>'+button(worn?'Remove':'Equip','equipItem('+i+')','mint')+'</div>'+
- (a[1]===0&&n<10?'<div class=line><p>'+(limit<=n?'Upgrade the Blacksmith in Base to enhance further.':'+1% critical chance'+(n%3===0?' and +1 ATK':''))+'</p>'+button('Enhance · '+cost+' gold','enhance('+i+')','',limit<=n||state.player.gold<cost)+'</div>':'')+
- (!worn&&i>=recipes?'<div class=line>'+button('Dismantle for 1 '+loot[a[2]],'salvage('+i+')','danger')+'</div>':''))
+ (note?'<p>'+note+'</p>':'')+upgradePanel(i,a)+forgeLink(i)+
+ (!worn&&i>=recipes&&!state.player.forges?.[i]?.offer?'<div class=line>'+button('Dismantle for 1 '+loot[a[2]]+' + '+dustYield(a[2])+' dust','salvage('+i+')','danger')+'</div>':''))
 }
 const paths=[
 'M17 2h5v5L11 18l-5-5zM4 10l10 10-2 2L2 12zM2 20l5-5 2 2-5 5z',
@@ -45,12 +68,13 @@ function slotDetail(i){
 }
 function tile(id,i,worn){
   let empty=id<0,a=empty?null:weapon(id),name=empty?'Empty '+slots[i]:a[0],kind=empty?'':families[a[2]]+' · '+(id<recipes||a[4]?'Crafted':rarity[a[2]]),hint=empty?name:slots[i]+' · '+name+' — '+kind+' — '+bonus(a);
-  return '<button class="tile '+(empty?'blank':named(a)>=0?'named':'')+'" style="--item:'+(empty?'#847999':colors[a[2]])+'" aria-label="'+hint+'" title="'+hint+'" data-slot="'+i+'" data-item="'+id+'" draggable="false" data-action="'+(empty?'slotDetail('+i+')':'inspectGear('+id+')')+'">'+glyph(i)+(worn?'<span>'+slots[i]+'</span>':'')+(!empty&&state.player.upgrades[id]?'<sup>+'+state.player.upgrades[id]+'</sup>':'')+'</button>'
+  return '<button class="tile '+(empty?'blank':named(a)>=0||relicOf(a)?'named':'')+'" style="--item:'+(empty?'#847999':colors[a[2]])+'" aria-label="'+hint+'" title="'+hint+'" data-slot="'+i+'" data-item="'+id+'" draggable="false" data-action="'+(empty?'slotDetail('+i+')':'inspectGear('+id+')')+'">'+glyph(i)+(worn?'<span>'+slots[i]+'</span>':'')+(!empty&&state.player.upgrades[id]?'<sup>+'+state.player.upgrades[id]+'</sup>':'')+'</button>'
 }
 function gridPanel(){
   const spare=state.player.owned.filter(j=>!state.player.wear.includes(j)&&(state.filterSlot<0||gear[j][1]===state.filterSlot)).reverse(),activeSets=sets().parts;
   let list=spare.map(j=>tile(j,gear[j][1],false)).join('')+'<div class=emptyCell></div>'.repeat(Math.max(0,12-spare.length));
-  return '<div class=row><label>EQUIPMENT</label>'+button('Collection · '+state.player.book.length+'/'+legends.length,'legendBook()','bookBtn')+'<small>'+state.player.wear.filter(j=>j>=0).length+' / 8</small></div><div class=kit>'+state.player.wear.map((j,i)=>tile(j,i,true)).join('')+'</div><p class=setnote>'+(activeSets.length?activeSets.join('<br>'):'Same set · 2 pieces +2 HP · 4 pieces +1 ATK')+'</p><div class="line row"><label>BACKPACK · '+spare.length+'</label><select aria-label="Filter gear" data-filter>'+['All gear',...slots].map((s,i)=>'<option value="'+(i-1)+'" '+(state.filterSlot===i-1?'selected':'')+'>'+s+'</option>').join('')+'</select></div><div class=pack id=pack>'+list+'</div><p class=hint>'+(spare.length?'Drag to a matching slot or tap an item to compare.':state.filterSlot>=0?'No spare gear of this type.':'Forge equipment or extract gear from a dungeon.')+'</p><div class=line>'+row('Training '+state.player.level+'/5','+1 permanent HP',button(30*(state.player.level+1)+' gold','trade(-1)','',state.player.level>=5||state.player.gold<30*(state.player.level+1)))+'</div>'
+  const collected=bossRelics.filter(item=>state.player.hunts?.[item.boss]?.collected).length
+  return '<div class=row><label>EQUIPMENT</label>'+button('Collection · '+(state.player.book.length+collected)+'/'+(legends.length+bossRelics.length),'legendBook()','bookBtn')+'<small>'+state.player.wear.filter(j=>j>=0).length+' / 8</small></div><div class=kit>'+state.player.wear.map((j,i)=>tile(j,i,true)).join('')+'</div><p class=setnote>'+(activeSets.length?activeSets.join('<br>'):'Same set · 2 pieces +2 HP · 4 pieces +1 ATK')+'</p><div class="line row"><label>BACKPACK · '+spare.length+'</label><select aria-label="Filter gear" data-filter>'+['All gear',...slots].map((s,i)=>'<option value="'+(i-1)+'" '+(state.filterSlot===i-1?'selected':'')+'>'+s+'</option>').join('')+'</select></div><div class=pack id=pack>'+list+'</div><p class=hint>'+(spare.length?'Drag to a matching slot or tap an item to compare.':state.filterSlot>=0?'No spare gear of this type.':'Forge equipment or extract gear from a dungeon.')+'</p><div class=line>'+row('Training '+state.player.level+'/5','+1 permanent HP',button(30*(state.player.level+1)+' gold','trade(-1)','',state.player.level>=5||state.player.gold<30*(state.player.level+1)))+'</div>'
 }
 function bindGrid(){
   if(state.run||state.tab)return;
@@ -104,12 +128,13 @@ function bindGrid(){
 }
 
 function bonus(a){
-  const i=named(a);
-  return elements[a[2]]+' · '+a.slice(5).map((v,i)=>v?'+'+v+' '+labels[i]:'').filter(Boolean).join(' · ')+(i<0?'':' · ✦ '+legends[i][2])
+  const i=named(a),relic=relicOf(a);
+  return elements[a[2]]+' · '+a.slice(5).map((v,i)=>v?'+'+v+' '+labels[i]:'').filter(Boolean).join(' · ')+(relic?' · ✦ '+relic.description:i<0?'':' · ✦ '+legends[i][2])
 }
 
-function revealLoot(a, special) {
-  show(special?'Legendary discovery':'Treasure found','<div class="reveal prize '+(special?'radiant':'')+'" style="--shine:'+colors[a[2]]+'"><div>'+glyph(a[1])+'</div><label>'+(special?'✦ Named ':'')+rarity[a[2]]+' · '+slots[a[1]]+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a)+'</p></div>'+compare(a)+'<p>Extract to keep this item. Equip it at the hideout.</p><div class=actions>'+button('Continue','closeDialog()','cta')+'</div>')
+function revealLoot(a, special, relic) {
+  const extra=relic?'<div class="reveal prize radiant" style="--shine:'+colors[4]+'"><label>BOSS RELIC · '+slots[relic[1]]+'</label><h2>'+styled(relic)+'</h2><p>'+bonus(relic)+'</p></div>'+compare(relic):''
+  show(relic?'Boss relic found':special?'Legendary discovery':'Treasure found',extra+'<div class="reveal prize '+(special?'radiant':'')+'" style="--shine:'+colors[a[2]]+'"><div>'+glyph(a[1])+'</div><label>'+(special?'✦ Named ':'')+rarity[a[2]]+' · '+slots[a[1]]+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a)+'</p></div>'+compare(a)+'<p>Extract to keep your loot. Equip gear at the hideout.</p><div class=actions>'+button('Continue','closeDialog()','cta')+'</div>')
 }
 
 export { revealLoot,  styled, compare, inspectGear, paths, glyph, slotDetail, tile, gridPanel, bindGrid, bonus }
