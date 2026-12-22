@@ -1,3 +1,5 @@
+import { tacticalGuide,nextHint } from './tactics.js'
+import { ability } from '../data/abilities.js'
 import { points, talent, tree, unlockedSkill } from '../characters/skills.js'
 import { skillInfo } from '../combat/monsters.js'
 import { classes, heroes } from '../data/classes.js'
@@ -29,7 +31,7 @@ function skillMenu(){
 function heroBar(){
   return '<div class=heroBar>'+tree().bar.map(i=>{
     const {name,effect,cd}=talent(i),wait=state.run['cd'+i]||0
-    return button(name+'<small>'+(wait?'Ready in '+wait:effect+' · CD '+cd)+'</small>','move(1,'+i+')','',!!wait)
+    return button(name+'<small>'+(wait?'Ready in '+wait:effect+' · CD '+cd+(state.run.tactical?'<br>'+(ability(state.player.hero,i)?.text??''):''))+'</small>','move(1,'+i+')','',!!wait)
   }).join('')+'</div>'
 }
 function classesMenu(){
@@ -56,13 +58,18 @@ function routeMenu(){
   show('Choose the next path',row('Campfire','Heal up to 2 HP before the next room.',button('Rest','pathChoice(0)','mint'))+row('Elite vault','Guard gains 25% HP and +1 damage. Earn a guaranteed rare or better item and 10 extra XP.',button('Risk it','pathChoice(1)','cta')))
 }
 function skillHint(){
+  if(state.run.tactical)return nextHint()+
+    (state.run.shell?' · Weakened −'+state.run.shell:'')+(state.run.chill?' · Chilled':'')
   return '<br><b style="color:#ffcf78">'+(['After Strike','Incoming','After Recover and Strike'][state.run.turn%3])+'</b> · '+skillInfo(state.run.mob)+(state.run.shell?'<br>Weakened · −'+state.run.shell+' next attack (min 1)':'')+(state.run.chill?'<br>Chilled · narrower next steal':'')
 }
 function abilities(){
   return '<div class="actions tactics">'+button(state.run.guard?'Guarded':'Block ×'+state.run.blocks,'block()','',!state.run.blocks||state.run.guard||state.run.freeze)+button('Backstab','move(3)','',!state.run.backstab||state.run.alert>25||state.run.turn>0)+button('Potion ×'+state.run.potions,'heal()','',!state.run.potions||state.run.hp>=stats()[1])+'</div><p class=hint>Backstab before your first attack at 25 alert or less. A surviving guard counters.</p>'
 }
-function choose(){
-  show('Dungeon map',areas.map((a,i)=>row(a, ['Easy','Normal','Hard','Expert','Nightmare'][i]+' · '+(state.player.clears.includes(i)?'Cleared':unlocked(i)?'First clear: '+loot[i+1]:'Clear '+areas[i-1]),button(unlocked(i)?'Enter':'Locked','begin('+i+')',unlocked(i)&&!state.player.clears.includes(i)?'cta':'',!unlocked(i)))).join('')+'<p>After each room, rest at a campfire or risk an elite fight for rare gear. Bosses always drop equipment.</p>')
+function choose(tactical=false){
+  const toggle='<div class=actions>'+button('Classic','choose()',tactical?'':'mint')+
+    button('Tactical','choose(true)',tactical?'mint':'')+'</div>'
+  const intro=tactical?tacticalGuide():'<p>Classic rules. Choose Tactical for status effects, class passives and boss rage.</p>'
+  show('Dungeon map',toggle+intro+areas.map((a,i)=>row(a, ['Easy','Normal','Hard','Expert','Nightmare'][i]+' · '+(state.player.clears.includes(i)?'Cleared':unlocked(i)?'First clear: '+loot[i+1]:'Clear '+areas[i-1]),button(unlocked(i)?'Enter':'Locked','begin('+i+(tactical?',true':'')+')',unlocked(i)&&!state.player.clears.includes(i)?'cta':'',!unlocked(i)))).join('')+'<p>After each room, rest at a campfire or risk an elite fight for rare gear. Bosses always drop equipment.</p>')
 }
 
 export { progress, skillMenu, heroBar, classesMenu, workshop, journal, legendBook, routeMenu, skillHint, abilities, choose }

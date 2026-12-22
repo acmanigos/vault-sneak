@@ -163,3 +163,9 @@ dialog{padding:15px}
 }
 @media(prefers-reduced-motion:reduce){.prize,.radiant:before,.radiant svg,.radiant h2,.radiant p{animation:none}
 }
+
+.combatGuide{margin:10px 0;padding:10px 12px;border:1px solid #4e4770;border-radius:10px;background:#211e38;color:#ddd8f2;font-size:13px;line-height:1.45}
+.combatGuide summary{cursor:pointer;color:#92e9cf;padding:6px 0}
+.combatGuide p{margin:5px 0}
+.effectRow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}
+.effectRow span{background:#353052;border:1px solid #655985;padding:3px 7px;border-radius:6px;color:#fff;font-size:12px}

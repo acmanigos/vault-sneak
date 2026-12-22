@@ -1,3 +1,4 @@
+import { paintTactics } from './tactics.js'
 import { byId } from '../data/world.js'
 import { paintBattle } from './battle.js'
 import { actor, box, c, chest, glow, ink, sprite } from './sprites.js'
@@ -100,6 +101,7 @@ function frame(ms){
     box(0,0,360,138,['#00ff8814','#45ceff22','#ff442222','#a54bff26','#fdac2826'][state.player.area]);
     if(state.duel){
       paintBattle(ms);
+      paintTactics(ms-state.duel.start,state.duel)
       requestAnimationFrame(frame);
       return
     }
@@ -142,6 +144,7 @@ function frame(ms){
     if(state.run.lastHit)c.fillText('−'+state.run.lastHit,73,48-age/24);
     c.restore()
   }
+  paintTactics(age,null)
   if(state.run&&(state.mode==='hurt'||state.mode==='both')&&age<240)box(0,0,360,138,'#ff303045');
   requestAnimationFrame(frame)
 }

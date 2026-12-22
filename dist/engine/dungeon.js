@@ -1,3 +1,4 @@
+import { resetEncounter } from '../combat/tactics.js'
 import { activeIds } from '../data/classes.js'
 import { currentHero } from '../engine/progression.js'
 import { loot, recipes, value } from '../data/items.js'
@@ -34,11 +35,12 @@ function heal(){
   state.msg='Drank a potion.';
   render()
 }
-function begin(i){
+function begin(i,tactical=false){
   if(state.run||!unlocked(i))return;
   modal.close();
   state.player.area=i;
   state.run={room:0,gold:0,xp:0,completed:0,legacy:false,bag:[],hp:stats()[1],stones:2+(currentHero().traits.stones??0)};
+  if(tactical)state.run.tactical=true
   migrate();
   next()
 }
@@ -55,6 +57,8 @@ function next(elite=false){
   if(state.player.cycle)state.run.life=state.run.max=Math.ceil(state.run.max*(1+.45*state.player.cycle));
   state.run.lastDamage=state.run.lastHit=0;
   state.run.elite=elite;
+  if(state.run.tactical)resetEncounter(state.run)
+  state.combatLog=[]
   if(elite)state.run.life=state.run.max=Math.ceil(state.run.max*1.25);
   for(const i of activeIds(currentHero()))state.run['cd'+i]=0
   Object.assign(state.run,{shell:0,chill:0,guard:false,turn:0,blocks:1+(currentHero().traits.blocks??0),freeze:!!currentHero().traits.freeze,backstab:true});

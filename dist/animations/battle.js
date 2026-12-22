@@ -56,7 +56,9 @@ function paintBattle(ms){
     }
     c.textAlign='center';
     c.font=hero&&d.crit?'bold 16px monospace':'bold 13px monospace'
-    const text=blocked?d.stop:hero&&d.twice?'−'+state.run.lastDamage/2+(impact>110?' ×2':''):(hero&&d.crit?'CRIT ':'')+'−'+(hero?state.run.lastDamage:state.run.lastHit)
+    const hits=hero?d.hits:d.enemyHits
+    const split=hits?.length>1
+    const text=split?(hero&&d.crit?'CRIT ':'')+'−'+hits.slice(0,1+Math.floor(impact/110)).join(' −'):blocked?d.stop:hero&&d.twice?'−'+state.run.lastDamage/2+(impact>110?' ×2':''):(hero&&d.crit?'CRIT ':'')+'−'+(hero?state.run.lastDamage:state.run.lastHit)
     c.lineWidth=3;
     c.strokeStyle=ink;
     c.strokeText(text,x,47-u*24);

@@ -39,6 +39,7 @@ function switchSave(i){
   }
 }
 function loadState(t,note){
+  state.combatLog=[]
   state.player=t;
   state.run=t.run;
   state.filterSlot=-1;

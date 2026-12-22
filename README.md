@@ -1,4 +1,26 @@
-# Vault Sneak
+# Vault Sneak · Phase 3
+
+Run `node preview.mjs` with Node 24 and open http://127.0.0.1:8080. Choose **Map → Tactical → Enter**. Classic is the default. Both modes use the same inventory, experience, and three browser-local slots. Back up your slot before switching builds. Phase 3 reads older saves. Finish a Tactical run before returning to a Phase 2 client, which cannot read active Tactical effects.
+
+## Tactical rules
+
+- The dungeon map shows the current class passive, equipped skill bonuses and an expandable status guide. Tactical rules apply to both manual and automatic combat.
+- Attack or steal to advance hero effects. Distraction, potion and block preparation spend no turn. A foe advances when it responds. Regeneration resolves before burn and poison. Bleed triggers on attack attempts. A missed attack spends the turn without casting the selected skill.
+- Burn stacks to five. Reapplying other statuses keeps the stronger amount and longer duration. A shield absorbs damage before health is lost. Reflection and counterattacks require survival and cannot recursively trigger one another.
+- A boss enters rage after an exchange leaves it at or below half HP. Its next action follows the rage sequence at its current turn index. An elite starts with a modifier determined by its monster ID. Each room clears previous effects.
+- The next counter shown is an estimate. Shield absorption, status damage, misses, dodges and skill effects can change the result.
+
+## Extending Tactical combat
+
+Edit `dist/data/abilities.js` for signature bonuses by hero ID, shared techniques by skill ID, passives, enemy moves, patterns, rage and elite modifiers. A monster can provide a nonempty `pattern` of move keys to override its trait sequence. A two-hit attack splits its damage. A chain adds a follow-up hit against an affected target. The execute threshold is a percentage of maximum foe HP.
+
+For example, a move record of `{name:'Winter Cut', hits:2, apply:[debuff('freeze',1)]}` splits the attack and freezes the target on damage. Add its key to an enemy pattern. Status descriptions live in `dist/data/statuses.js`. Mechanics and save validation are in `dist/combat/status.js` and `dist/combat/tactics.js`. UI labels and canvas effects are separate from saved data. Use trusted, static text for content.
+
+## Releasing an approved build
+
+Run `npm run deploy` from a clean Git clone on main after merging the approved changes and syncing with origin. Requires Node 24, Git with a configured author and push access, and the existing branch-based GitHub Pages setup. It fetches main and gh-pages, checks the source revision, runs the tests, then publishes only the committed dist tree plus the existing .nojekyll marker. It does not force-push. The command skips an identical build. Check the Pages deployment on GitHub after submission.
+
+## Phase 2 reference
 
 The static site in `dist/` is the editable source. Serve that directory over HTTP so the browser can resolve native ES modules. No compilation or dependency install is required. Run `npm test` with Node 24 from the project root. The tests use a simulated DOM, canvas and local storage.
 
@@ -65,7 +87,7 @@ The last argument is the prerequisite skill index. Scaling pairs mean level time
 
 The original nine test files remain intact. The Phase 1 fixture in tests/phase1.json is synthetic and contains an active run, learned skills, enhanced gear, a salvaged relic slot and collection history. The added tests exercise backup import and export, slot switching, new content and validation. Browser checks covered 390 and 1440 pixel widths. Physical touch timing and all animation frames were not manually tested.
 
-## Files changed from Phase 1
+## Files changed in Phase 2 from Phase 1
 
 - `README.md`
 - `dist/animations/battle.js`
