@@ -5,13 +5,20 @@ import { state } from '../dist/engine/state.js'
 import { fresh } from '../dist/saves/schema.js'
 import { begin, next } from '../dist/engine/dungeon.js'
 import { startBattle, tickBattle } from '../dist/combat/battle.js'
-import { equipment } from '../dist/data/items.js'
+import { rebuild } from '../dist/inventory/equipment.js'
+import { extras, recipes, equipment, legends } from '../dist/data/items.js'
 import { heroes } from '../dist/data/classes.js'
 import { levels, areas } from '../dist/data/world.js'
 
 const trials = Number(process.argv[2] ?? 100)
 if (!Number.isSafeInteger(trials) || trials < 1) throw Error('Use a positive integer')
 const lean = process.argv.includes('--lean')
+const full=process.argv.includes('--full')
+const cycle=Number(process.argv.find(s=>s.startsWith('--cycle='))?.split('=')[1]??0)
+const apex=process.argv.includes('--apex')
+const blade=process.argv.find(arg=>arg.startsWith('--blade='))?.split('=')[1]
+const chosen=blade && extras.find(item=>item[0]===blade)
+if(blade&&!chosen)throw Error('Unknown extra weapon')
 const builds = lean ? [
   [1,[0],0,[1,0,0]],
   [2,[0],0,[1,1,0]],
@@ -34,12 +41,26 @@ function trial(area, hero, tactical, i) {
   const [level, gear, training, ranks] = builds[area]
   state.run = null
   const p = state.player = fresh()
-  Object.assign(p,{hero,xp:levels[level-1],level:training,owned:gear.slice(),clears:areas.slice(0,area).map((_,n)=>n)})
+  Object.assign(p,{hero,cycle,xp:levels[level-1],level:training,owned:gear.slice(),clears:areas.slice(0,area).map((_,n)=>n)})
   gear.forEach(id=>{p.wear[equipment[id].slot]=id})
+  if(chosen){
+    p.owned.push(recipes)
+    p.relics.push(chosen.slice())
+    p.wear[0]=recipes
+  }
+  if(full){
+    p.relics=legends.map(([name,slot,,stats])=>[name,slot,4,0,0,...stats])
+    p.relics.push(extras.find(a=>a[1]===7).slice())
+    p.relics.forEach((a,i)=>{
+      p.owned.push(recipes+i)
+      p.wear[a[1]]=recipes+i
+    })
+  }
+  rebuild()
   p.trees[hero]={lv:[...ranks,0,0],bar:ranks.flatMap((n,i)=>n?[i]:[])}
   begin(area,tactical)
   for(let room=1;room<=3;room++){
-    if(room>1)next(false)
+    if(room>1)next(apex&&room===3,apex&&room===3)
     startBattle()
     for(let t=0;state.duel&&t<100;t++)tickBattle(state.duel.start+4000)
     if(state.duel)throw Error('Stalemate against '+state.run.mob)
@@ -51,6 +72,9 @@ function trial(area, hero, tactical, i) {
 console.log('Mode | Dungeon | Reached boss | Cleared | '+heroes.map(h=>h.name).join(' / '))
 const percent=(count,n)=> (100*count/n).toFixed(1)+'%'
 for(const tactical of [false,true])for(const [area,name] of areas.entries()){
+  if(full&&area!==4)continue
+  if(apex&&area<3)continue
+  if(chosen&&area!==3)continue
   if(process.argv.includes('--saber') && area!==3)continue
   let reached=0, total=0
   const wins=heroes.map((_,hero)=>{

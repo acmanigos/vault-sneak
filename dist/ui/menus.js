@@ -5,7 +5,7 @@ import { skillInfo } from '../combat/monsters.js'
 import { classes, heroes } from '../data/classes.js'
 import { gear, legends, loot, slots } from '../data/items.js'
 import { byId, monsterCount, areas, enemies, levels, routes, tips, traits } from '../data/world.js'
-import { rank, unlocked } from '../engine/dungeon.js'
+import { rank, unlocked, apexAvailable } from '../engine/dungeon.js'
 import { state } from '../engine/state.js'
 import { stats } from '../inventory/equipment.js'
 import { named, wearing } from '../inventory/loot.js'
@@ -68,7 +68,8 @@ function legendBook(){
 
 function routeMenu(){
   if(!state.run||!state.run.clear||state.run.room>=3)return;
-  show('Choose the next path',row('Campfire','Heal up to 2 HP before the next room.',button('Rest','pathChoice(0)','mint'))+row('Elite vault','Guard gains 25% HP and +1 damage. Earn a guaranteed rare or better item and 10 extra XP.',button('Risk it','pathChoice(1)','cta')))
+  const challenge=apexAvailable()?row('Apex boss','Elite loot and XP. Boss gains 100% HP and +2 damage. Defeat it for 60 extra gold. No campfire heal.',button('Apex','pathChoice(2)')):''
+  show('Choose the next path',row('Campfire','Heal up to 2 HP before the next room.',button('Rest','pathChoice(0)','mint'))+row('Elite vault','Guard gains 25% HP and +1 damage. Earn a guaranteed rare or better item and 10 extra XP.',button('Risk it','pathChoice(1)','cta'))+challenge)
 }
 function skillHint(){
   if(state.run.tactical)return nextHint()+

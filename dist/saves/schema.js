@@ -40,6 +40,7 @@ function checkSave(obj){
   const run=obj.run;
   if(run!==null){
     need(run&&validStatus(run))
+    need(run.apex===undefined||run.apex===true&&run.elite===true&&run.room===3&&obj.area>=3)
     const hero=heroes[obj.hero]
     need(run&&Object.keys(run).filter(key=>key.startsWith('cd')).every(key=>
       activeIds(hero).some(i=>key==='cd'+i && int(run[key],hero.skills[i].cd))))
