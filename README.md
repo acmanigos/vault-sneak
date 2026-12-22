@@ -2,6 +2,18 @@
 
 Run `node preview.mjs` with Node 24 and open http://127.0.0.1:8080. Choose **Map → Tactical → Enter**. Classic is the default. Both modes use the same inventory, experience, and three browser-local slots. Back up your slot before switching builds. Phase 3 reads older saves. Finish a Tactical run before returning to a Phase 2 client, which cannot read active Tactical effects.
 
+## Phase 3.3 elements
+
+Open Map, select Tactical, and pick one equipped element before entering. Neutral is the default. Classic rules are unchanged. The map previews the boss matchup. The journal lists discovered monsters.
+
+| Family | Ash | Mist | Jade | Astral | Solar | Void |
+| --- | --- | --- | --- | --- | --- | --- |
+| Element | Fire | Frost | Nature | Storm | Light | Shadow |
+
+One equipped piece grants +1 damage against a weakness. Two or more matching pieces grant +2 total. Resistance subtracts 1, with a minimum of one damage before shields. The adjustment happens once per direct action after critical and equipment multipliers, before shield absorption and hit splitting. Damage over time, counters and reflected damage are unchanged.
+
+The selected element lasts until extraction or defeat and is stored on the active run. Old saves default to Neutral. For new monsters, set distinct weak and resist names from dist/data/elements.js.
+
 ## Tactical rules
 
 - The dungeon map shows the current class passive, equipped skill bonuses and an expandable status guide. Tactical rules apply to both manual and automatic combat.
@@ -56,7 +68,7 @@ Run `node preview.mjs` and open http://127.0.0.1:8080. Use the same browser prof
 Append a record to `monsters` in `dist/data/world.js`. This example shares the Moss Golem sheet and joins the first route.
 
 ```js
-{id:42, name:'Slate Golem', sprite:0, area:0, trait:'Armored',
+{id:42, weak:'Nature', resist:'Storm', name:'Slate Golem', sprite:0, area:0, trait:'Armored',
  skill:{name:'Slate Wall', type:'armor', amount:2}},
 ```
 

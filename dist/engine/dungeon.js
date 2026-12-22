@@ -1,7 +1,8 @@
 import { resetEncounter } from '../combat/tactics.js'
 import { activeIds } from '../data/classes.js'
 import { currentHero } from '../engine/progression.js'
-import { loot, recipes, value } from '../data/items.js'
+import { strength } from '../data/elements.js'
+import { gear, loot, recipes, value } from '../data/items.js'
 import { rank } from './progression.js'
 import { areas, routes, byId } from '../data/world.js'
 import { chime } from './audio.js'
@@ -39,12 +40,14 @@ function heal(){
   state.msg='Drank a potion.';
   render()
 }
-function begin(i,tactical=false){
+function begin(i,tactical=false,element=-1){
+  if(element!==-1&&(!tactical||!strength(element,state.player.wear,gear)))return
   if(state.run||!unlocked(i))return;
   modal.close();
   state.player.area=i;
   state.run={room:0,gold:0,xp:0,completed:0,legacy:false,bag:[],hp:stats()[1],stones:2+(currentHero().traits.stones??0)};
   if(tactical)state.run.tactical=true
+  if(element!==-1)state.run.element=element
   migrate();
   next()
 }
