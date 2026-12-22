@@ -177,3 +177,64 @@ dialog{padding:15px}
 .attune summary { cursor: pointer; margin-top: 9px; color: #ffe0aa; font-size: 13px }
 .weakness { color: #8aeac7 }
 .resist { color: #ffab98 }
+
+.forgeStats{width:100%;border-collapse:collapse;margin:14px 0;font-variant-numeric:tabular-nums}
+.forgeStats th,.forgeStats td{padding:9px 5px;text-align:right;border-bottom:1px solid #514765}
+.forgeStats th:first-child{text-align:left}
+.forgeStats thead{color:#ffdd97}
+
+/* Hideout inventory */
+.autoSkills{margin-top:14px;padding:12px 14px;background:#141124;border-left:3px solid #9980d9;border-radius:5px}
+.autoSkills b,.bench b{font-size:14px}
+.autoSkills label,.bench label{margin:0;letter-spacing:1.4px}
+.autoSkills p{margin-top:4px}
+.bench{container-type:inline-size}
+.bench p,.bench small,.market{font-size:13px}
+.bench button{font-size:13px;padding:9px;min-height:38px}
+.categories,.patterns,.materials,.shardGrid{display:grid;gap:7px;margin:12px 0}
+.categories{grid-template-columns:repeat(4,1fr);background:#110f1e;border-radius:9px;padding:4px;gap:2px}
+.categories button{font-size:12px;padding:6px 1px;box-shadow:none;background:transparent;border-color:transparent;color:#beb7d2}
+.categories .active{background:#463957;color:#ffdb91;border-color:#786295}
+.patterns,.shardGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.patterns{max-height:229px;overflow-y:auto;padding:2px;scrollbar-width:thin;scrollbar-color:#786295 #151223}
+.patterns button,.materials button,.blueprint,.shardGrid span{background:#151223;border:1px solid #433951;box-shadow:none;border-radius:9px}
+.patterns button{display:grid;justify-items:center;align-content:center;gap:6px;min-height:108px;padding:8px 2px}
+.patterns svg,.stamp svg,.materials svg{width:31px;height:31px;color:var(--ink,currentColor);filter:drop-shadow(0 2px 2px #080710)}
+.patterns b{font-size:13px;line-height:1.15;min-height:30px;display:grid;align-content:center}
+.patterns small{font:12px system-ui}
+.bench [aria-pressed=true]{border-color:var(--ink);background:linear-gradient(135deg,color-mix(in srgb,var(--ink) 14%,#1a1729),#201c32);box-shadow:inset 0 -3px var(--ink)}
+.blueprint{padding:15px}
+.stamp{background:#29243d;padding:8px;border-radius:9px;display:flex}
+.blueprint h3{margin-top:3px;font-size:19px}
+.blueprint>p,.delta,.bill{margin-top:10px}
+.delta{border-block:1px solid #38304a;padding:9px 0}
+.delta p:first-child{font-size:12px;color:#afa5c5}
+.bill button{min-width:92px;font-size:15px}
+.materials{grid-template-columns:repeat(2,minmax(0,1fr))}
+.materials button{display:grid;grid-template-columns:25px 1fr auto;align-items:center;gap:6px;text-align:left;min-height:59px}
+.materials span{color:var(--ink);font:600 13px system-ui}
+.materials b,.dust b{font-size:18px}
+.materials svg{width:25px;height:25px}
+.market{padding:2px 0}
+.market p{margin-top:4px;font-size:12px}
+.market button{color:#ffd47c}
+.shardGrid span{display:flex;align-items:center;gap:6px;font-size:13px;padding:10px 7px}
+.shardGrid b{margin-left:auto}
+.shardGrid i{width:8px;height:12px;clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%);background:#ff8260}
+.shardGrid :nth-child(2) i{background:#8cdfff}
+.shardGrid :nth-child(3) i{background:#88e8a4}
+.shardGrid :nth-child(4) i{background:#ab94ff}
+.shardGrid :nth-child(5) i{background:#ffe284}
+.shardGrid :nth-child(6) i{background:#f390cc}
+.dust p{margin-top:4px}
+ .patterns.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.patterns.four button{grid-template-columns:33px 1fr;grid-template-rows:auto auto;text-align:left;justify-items:start;align-items:center;padding:8px;gap:4px;min-height:74px}
+.patterns.four svg{grid-row:1/3}
+.patterns.four b{min-height:0}
+@container(max-width:305px){
+  .categories,.shardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .materials button{grid-template-columns:1fr auto}
+  .materials svg{display:none}
+  .patterns b{font-size:12px}
+  .blueprint{padding:10px}
+}

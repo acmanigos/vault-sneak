@@ -1,3 +1,4 @@
+import { addBonuses, dustYield } from './reforge.js'
 import { upgradeOffer } from '../data/progression.js'
 import { passiveStats } from '../characters/effects.js'
 import { currentHero, rank, tree } from '../engine/progression.js'
@@ -8,14 +9,14 @@ import { modal } from '../ui/controls.js'
 import { inspectGear } from '../ui/presentation.js'
 import { render } from '../ui/presentation.js'
 
-function weapon(j){
+function weapon(j,lines=state.player.forges?.[j]?.current){
   let a=gear[j].slice(),n=state.player.upgrades[j]||0;
   if(n){
     a[0]+=' +'+n;
     a[5]+=Math.ceil(n/3);
     a[10]=(a[10]||0)+n
   }
-  return a
+  return addBonuses(a,lines)
 }
 function rebuild(){
   gear.length=recipes;
@@ -44,8 +45,11 @@ function enhance(i){
   inspectGear(i,state.msg)
 }
 function salvage(i){
-  if(state.run||i<recipes||state.player.wear.includes(i)||!state.player.owned.includes(i))return;
+  if(state.run||state.player.forges?.[i]?.offer||i<recipes||state.player.wear.includes(i)||!state.player.owned.includes(i))return;
   if(!confirm('Dismantle '+gear[i][0]+' permanently?'))return;
+  const dust=dustYield(gear[i][2])
+  state.player.dust=(state.player.dust??0)+dust
+  delete state.player.forges?.[i]
   state.player.stash[gear[i][2]]++;
   state.player.owned=state.player.owned.filter(j=>j!==i);
   state.player.relics[i-recipes]=null;
@@ -53,7 +57,7 @@ function salvage(i){
   delete state.player.misses?.[i]
   rebuild();
   modal.close();
-  state.msg='Recovered a crafting material.';
+  state.msg='Recovered a crafting material and '+dust+' forge dust.';
   render()
 }
 function sets(wear=state.player.wear){
