@@ -1,3 +1,5 @@
+import { economy, upgradeOffer } from '../data/progression.js'
+import { monsters, areas } from '../data/world.js'
 import { elements } from '../data/elements.js'
 import { colors, families, gear, labels, legends, loot, rarity, recipes, slots } from '../data/items.js'
 import { state } from '../engine/state.js'
@@ -20,11 +22,29 @@ function compare(a){
   if(deltaHp||deltaAtk)changes.push('Set change '+(deltaHp>0?'+':'')+deltaHp+' HP / '+(deltaAtk>0?'+':'')+deltaAtk+' ATK');
   return '<p>Compared with '+(old[0]||'empty slot')+'</p><p>'+(changes.join(' · ')||'Same stats')+'</p>'
 }
-function inspectGear(i){
+function upgradePanel(i,a){
+  if(a[1]!==0)return ''
+  const offer=upgradeOffer(state.player,i,a[2])
+  if(!offer)return '<p>Maximum enhancement</p>'
+  if(offer.locked)return '<p>Upgrade the Blacksmith in Base to enhance further.</p>'
+  const {target,chance,gold,shards,ready,attempt}=offer
+  const name=elements[a[2]]
+  const pool=monsters.filter(m=>m.resist===name)
+  const sources=pool.filter(m=>state.player.seen.includes(m.id))
+  const hint=sources.length?sources.map(m=>m.name+' ('+areas[m.area]+')').join(', '):
+    'Look for '+name+' resistance in '+[...new Set(pool.map(m=>areas[m.area]))].join(', ')+'.'
+  return '<div class=line><label>WEAPON +'+target+' · '+chance+'% SUCCESS</label>'+
+    '<p>+1% critical chance'+(target%3===1?' and +1 ATK':'')+'</p>'+
+    (shards?'<details><summary>'+name+' shards · '+(state.player.shards?.[a[2]]??0)+'/'+shards+
+      ' required</summary><p>'+hint+'</p></details>':'')+
+    (chance<100?'<p>Failure costs shards only. Attempt '+attempt+' of '+economy.guaranteedAttempt+'. The last attempt is guaranteed.</p>':'')+
+    button('Enhance · '+gold+' gold','enhance('+i+')','',!ready)+'</div>'
+}
+function inspectGear(i,note=''){
   if(state.run||!state.player.owned.includes(i))return;
-  let a=weapon(i),worn=state.player.wear.includes(i),n=state.player.upgrades[i]||0,cost=25*(n+1),limit=[0,3,6,10][state.player.workshop[0]];
+  const a=weapon(i),worn=state.player.wear.includes(i)
   show(slots[a[1]],'<div class=reveal style="--shine:'+colors[a[2]]+'"><div>'+glyph(a[1])+'</div><label>'+families[a[2]]+' set · '+(i>=recipes&&!a[4]?rarity[a[2]]:'Crafted')+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a)+'</p></div>'+(worn?'<p>Equipped</p>':compare(a))+'<div class=actions>'+button(worn?'Remove':'Equip','equipItem('+i+')','mint')+'</div>'+
- (a[1]===0&&n<10?'<div class=line><p>'+(limit<=n?'Upgrade the Blacksmith in Base to enhance further.':'+1% critical chance'+(n%3===0?' and +1 ATK':''))+'</p>'+button('Enhance · '+cost+' gold','enhance('+i+')','',limit<=n||state.player.gold<cost)+'</div>':'')+
+ (note?'<p>'+note+'</p>':'')+upgradePanel(i,a)+
  (!worn&&i>=recipes?'<div class=line>'+button('Dismantle for 1 '+loot[a[2]],'salvage('+i+')','danger')+'</div>':''))
 }
 const paths=[

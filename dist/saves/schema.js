@@ -29,7 +29,7 @@ function checkSave(obj){
   const array=(v,n,fn)=>Array.isArray(v)&&v.length===n&&v.every(fn);
   const item=a=>Array.isArray(a)&&a.length===12&&typeof a[0]==='string'&&/^[a-zA-Z0-9 +'-]{1,80}$/.test(a[0])&&int(a[1],slots.length-1)&&int(a[2],5)&&a.slice(1).every(v=>int(v,200));
   function need(b){if(!b)throw Error('Invalid save')}
-  need(obj&&typeof obj==='object'&&Object.keys(obj).every(k=>Object.hasOwn(fresh(),k)));
+  need(obj&&typeof obj==='object'&&Object.keys(obj).every(k=>Object.hasOwn(fresh(),k)||['shards','misses','dry'].includes(k)));
   need(['gold','xp','level','wins','kills','best','cycle'].every(k=>int(obj[k]))&&int(obj.level,5)&&int(obj.hero,heroes.length-1)&&int(obj.area,4));
   need(array(obj.stash,6,v=>int(v))&&array(obj.workshop,3,v=>int(v,3)));
   need(Array.isArray(obj.relics)&&obj.relics.length<=20000&&obj.relics.every(a=>a===null||item(a)));
@@ -38,9 +38,15 @@ function checkSave(obj){
   need(array(obj.wear,slots.length,(j,i)=>j===-1||obj.owned.includes(j)&&list[j][1]===i));
   need(Array.isArray(obj.seen)&&obj.seen.every(i=>byId.has(i))&&Array.isArray(obj.clears)&&obj.clears.every(i=>int(i,4)));
   need(obj.upgrades&&Object.getPrototypeOf(obj.upgrades)===Object.prototype&&Object.entries(obj.upgrades).every(([i,n])=>/^\d+$/.test(i)&&obj.owned.includes(+i)&&int(n,10)));
+  if(obj.shards!==undefined)need(array(obj.shards,6,v=>int(v)))
+  if(obj.dry!==undefined)need(int(obj.dry))
+  if(obj.misses!==undefined)need(obj.misses&&Object.getPrototypeOf(obj.misses)===Object.prototype&&Object.entries(obj.misses).every(
+    ([id,n])=>String(+id)===id&&obj.owned.includes(+id)&&list[id][1]===0&&int(n)))
   const run=obj.run;
   if(run!==null){
     need(run&&validStatus(run))
+    need(run.dry===undefined||int(run.dry))
+    for(let i=0;i<6;i++)need(run['shard'+i]===undefined||int(run['shard'+i],100))
     need(run.element===undefined || (run.tactical && strength(run.element,obj.wear,list)>0))
     need(run.apex===undefined||run.apex===true&&run.elite===true&&run.room===3&&obj.area>=3)
     const hero=heroes[obj.hero]

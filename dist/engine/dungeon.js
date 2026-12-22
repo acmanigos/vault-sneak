@@ -1,3 +1,5 @@
+import { elements } from '../data/elements.js'
+import { shardCount } from '../data/progression.js'
 import { resetEncounter } from '../combat/tactics.js'
 import { activeIds } from '../data/classes.js'
 import { currentHero } from '../engine/progression.js'
@@ -109,6 +111,12 @@ function resolveRoom(){
       state.run.gold+=60
       state.msg+=' Apex bounty +60 gold.'
     }
+    if(!state.run.life){
+      const name=byId.get(state.run.mob).resist
+      const key='shard'+elements.indexOf(name), count=shardCount(state.run)
+      state.run[key]=(state.run[key]||0)+count
+      state.msg+=' +'+count+' '+name+' shard'+(count===1?'':'s')+'.'
+    }
     findGear();
     let gain=([9,12,20][state.run.room-1]+state.player.area*6)+(state.run.elite?10:0);
     gain=Math.ceil(gain*(1+.25*state.player.cycle));
@@ -142,10 +150,19 @@ function home(ok){
     let before=rank();
     state.player.xp+=state.run.xp;
     state.player.gold+=total;
+    if(state.run.dry!==undefined)state.player.dry=state.run.dry
+    let banked=0
+    elements.forEach((_,i)=>{
+      const qty=state.run['shard'+i]||0
+      if(!qty)return
+      state.player.shards??=elements.map(()=>0)
+      state.player.shards[i]+=qty
+      banked+=qty
+    })
     state.run.bag.forEach(i=>state.player.stash[i]++);
     state.player.best=Math.max(state.player.best,total);
     state.player.wins++;
-    state.msg='Banked '+total+' gold and '+state.run.bag.length+' materials. Gear found: '+state.run.finds.length+'. +'+state.run.xp+' XP.'+(rank()>before?' Level up! Now level '+rank()+'. +'+(2*(rank()-before))+' SP per class.':'');
+    state.msg='Banked '+total+' gold and '+state.run.bag.length+' materials. Shards banked · '+banked+'. Gear found: '+state.run.finds.length+'. +'+state.run.xp+' XP.'+(rank()>before?' Level up! Now level '+rank()+'. +'+(2*(rank()-before))+' SP per class.':'');
     chime(523,784,1047)
   }
 else{

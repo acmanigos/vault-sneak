@@ -1,3 +1,4 @@
+import { economy } from '../data/progression.js'
 import { gear, legends, legendary, slots, drops, families, affixes, statRow } from '../data/items.js'
 import { chime } from '../engine/audio.js'
 import { state } from '../engine/state.js'
@@ -28,7 +29,7 @@ function legendaryGear(){
 }
 function randomGear(){
   let q=Math.random()*100+Math.min(16,state.player.area*2+stats()[4]+(state.run.elite?5:0));
-  let tier=Math.min(state.player.area+2,Math.max(state.run.elite||state.run.room===3?2:0,[36,63,84,96,108,120].findIndex(n=>q<n)));
+  let tier=Math.min(state.player.area+2,Math.max(state.run.elite||state.run.room===3?2:0,economy.tiers.findIndex(n=>q<n)));
   const slot=Math.floor(Math.random()*slots.length)
   const affix=affixes[Math.floor(Math.random()*affixes.length)]
   const roll=1+Math.floor(Math.random()*3)
@@ -42,8 +43,15 @@ function randomGear(){
   return [name,slot,tier,0,0,...statRow(bonuses)]
 }
 function findGear(){
-  if(!(state.run.elite||state.run.room===3||state.run.room===1&&!state.player.relics.some(Boolean)||Math.random()<.33+.05*state.player.workshop[2]))return;
-  let special=state.run.room===3?(!state.player.book.length||Math.random()<.20):state.run.elite&&Math.random()<.10
+  if(!(state.run.elite||state.run.room===3||state.run.room===1&&!state.player.relics.some(Boolean)||Math.random()<(economy.gear+economy.scouting*state.player.workshop[2])/100))return;
+  const r=state.run, boss=r.room===3
+  let special=false
+  if(boss||r.elite){
+    const dry=r.dry??state.player.dry??0
+    special=(boss&&!state.player.book.length)||dry+1>=economy.guaranteedChest||
+      Math.random()<(boss?economy.boss:economy.elite)/100
+    r.dry=special?0:dry+1
+  }
   let a=special?legendaryGear():randomGear();
   state.run.finds.push(a)
   if(special)chime(262,392,523,659,784,1047,1319,1568);else chime(523,659,784,1047);

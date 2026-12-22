@@ -1,3 +1,4 @@
+import { upgradeOffer } from '../data/progression.js'
 import { passiveStats } from '../characters/effects.js'
 import { currentHero, rank, tree } from '../engine/progression.js'
 import { statRow, extras, families, gear, loot, recipes, value } from '../data/items.js'
@@ -21,13 +22,26 @@ function rebuild(){
   gear.push(...state.player.relics)
 }
 function enhance(i){
-  let n=state.player.upgrades[i]||0,cost=25*(n+1);
-  if(state.run||!state.player.owned.includes(i)||gear[i][1]||state.player.gold<cost||n>=[0,3,6,10][state.player.workshop[0]])return;
-  state.player.gold-=cost;
-  state.player.upgrades[i]=n+1;
-  modal.close();
-  render();
-  inspectGear(i)
+  const p=state.player
+  if(state.run||!p.owned.includes(i)||gear[i][1]!==0)return
+  const element=gear[i][2], offer=upgradeOffer(p,i,element)
+  if(!offer?.ready)return
+  const {gold,shards,chance,target,attempt}=offer
+  const success=chance===100||Math.random()<chance/100
+  if(shards)p.shards[element]-=shards
+  if(success){
+    p.gold-=gold
+    p.upgrades[i]=target
+    delete p.misses?.[i]
+    state.msg='Enhanced to +'+target+'.'
+  }else{
+    p.misses??={}
+    p.misses[i]=attempt
+    state.msg='Upgrade failed. Spent '+shards+(shards===1?' shard':' shards')+'. Gold and weapon level kept.'
+  }
+  modal.close()
+  render()
+  inspectGear(i,state.msg)
 }
 function salvage(i){
   if(state.run||i<recipes||state.player.wear.includes(i)||!state.player.owned.includes(i))return;
@@ -36,6 +50,7 @@ function salvage(i){
   state.player.owned=state.player.owned.filter(j=>j!==i);
   state.player.relics[i-recipes]=null;
   delete state.player.upgrades[i];
+  delete state.player.misses?.[i]
   rebuild();
   modal.close();
   state.msg='Recovered a crafting material.';

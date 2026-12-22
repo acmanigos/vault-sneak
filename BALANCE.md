@@ -73,3 +73,24 @@ The Phase 3.2 light benchmark and Phase 3.3 Neutral results matched across all f
 The Fire Wyrm resists Fire and is weak to Frost. Regular enemies also affect these full-run results. These trials use one matching piece per element. They do not predict how strong a two-piece set will be in every area.
 
 Run `node tools/balance.mjs 100 --lean` and repeat with `--element=Fire` or `--element=Frost`. An element filter only includes Tactical runs where the current loadout unlocks that element.
+
+## Phase 4.1 · Early progression
+
+Run `node tools/farming.mjs 120` with Node 24. Each fresh Spellthief crafts and equips the Iron dagger, fights all three rooms in Classic Forgotten Forest, takes campfires and extracts after the boss. Gold goes to the Blacksmith and then the dagger. The runner ignores gear drops, sells nothing and repeats six times per character.
+
+| First reached +3 | Characters |
+| --- | ---: |
+| Run 3 | 3 |
+| Run 4 | 116 |
+| Run 5 | 1 |
+
+All 720 attempts cleared in this seeded sample of 2,160 battles. The characters banked 39,672 gold and 2,880 shards in total. This measures the starter route in runs. It does not estimate playtime, other classes or later dungeon difficulty.
+
+### Tuning and playtesting
+
+- Edit `dist/data/progression.js` for gear chances, quality thresholds, shard payouts, enhancement costs and protection thresholds. Run `npm test` after changes.
+- The first boss chest still guarantees a named Legendary while the collection is empty. After five unsuccessful elite or boss chests the next qualifying chest is guaranteed. Extract to keep the item and the updated counter.
+- A kill yields shards matching the monster's resistance in either combat mode. Regular guards give one, elites and bosses give two, and Apex bosses give three. Slipping past grants no shards. Extraction banks them and defeat loses them.
+- Weapon levels +1 through +3 are guaranteed for gold alone. Higher levels cost matching shards. Chances are 90% through +6, 80% through +9 and 65% for +10. The third attempt at the same level on the same weapon always succeeds. Failure consumes only shards.
+- To test +4 on the Iron dagger, upgrade the Blacksmith twice and hunt the Fire Wyrm in Burning Citadel. Find other sources in Base → Monster journal. To check saved progress, reload with shards at risk and extract, then inspect Stash.
+- Export your save before playtesting on a separate preview origin. Phase 4.1 reads older slots. Earlier builds may reject a save containing new fields.

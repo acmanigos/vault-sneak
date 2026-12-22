@@ -1,10 +1,11 @@
+import { elements } from '../data/elements.js'
 import { badges } from './tactics.js'
 import { points } from '../characters/skills.js'
 import { counter, damage } from '../combat/damage.js'
 import { intent } from '../combat/monsters.js'
 import { classes } from '../data/classes.js'
 import { colors, extras, families, gear, icons, labels, loot, rarity, recipes, value } from '../data/items.js'
-import { monsterCount, areas, enemies, tips, traits } from '../data/world.js'
+import { byId, monsterCount, areas, enemies, tips, traits } from '../data/world.js'
 import { state } from '../engine/state.js'
 import { width } from '../engine/stealth.js'
 import { stats, weapon } from '../inventory/equipment.js'
@@ -34,12 +35,18 @@ function render(){
     if(!state.tab)panel+=gridPanel();
     if(state.tab===1)panel+='<label>STORED TREASURE</label>'+loot.map((v,i)=>row('<span style="color:'+colors[i]+'">'+v+' ×'+state.player.stash[i]+'</span>',rarity[i],button('Sell · '+value[i],'trade('+i+')','',!state.player.stash[i]))).join('');
     if(state.tab===3)panel+=workshop();
+    if(state.tab===1)panel+='<div class=line><label>FORGE SHARDS</label><p>'+
+      elements.map((name,i)=>name+' ×'+(state.player.shards?.[i]??0)).join(' · ')+
+      '</p><p>Defeat monsters and extract. Weapons use matching shards from +4.</p>'+
+      button('Monster journal','journal()')+'</div>'
     if(state.tab===2)panel+='<label>CRAFTING RECIPES</label>'+gear.slice(0,recipes).concat(extras).map((a,i)=>row(a[0],families[a[2]]+' set · '+bonus(a)+'<br>'+loot[a[2]]+' '+state.player.stash[a[2]]+'/'+a[3]+' · '+a[4]+' gold',(i<recipes?state.player.owned.includes(i):state.player.relics.some(o=>o?.[0]===a[0]))?'<small>Owned</small>':button('Craft',i<recipes?'craft('+i+')':'forgeExtra('+(i-recipes)+')','mint',state.player.stash[a[2]]<a[3]||state.player.gold<a[4]))).join('')
   }else{
     actions=state.run.clear?'<h2>'+(state.run.room===3?'Dungeon cleared':'Room cleared')+'</h2>':row('Alert '+state.run.alert+'% · '+(state.run.alert<=25?'Sleeping':state.run.alert<=50?'Suspicious':'Investigating'),state.run.left+' attempts · '+Math.min(state.run.success,state.run.room===3?2:1)+'/'+(state.run.room===3?2:1)+' steals needed · '+state.run.stones+' stones<br>'+tips[traits[state.run.mob]]+skillHint())+'<progress max=100 value='+state.run.alert+'></progress><div id=meter><i style="left:'+(50-width())+'%;width:'+width()*2+'%"></i><em style="left:45%;width:10%"></em><div id=needle></div></div><div class=actions>'+(state.run.left?button('Steal','move(0)','cta'):button('Retry −1 HP','retry()','',state.run.hp<=1))+button('Battle','startBattle()','mint')+button('Distract','move(2)','',!state.run.stones||state.run.slow||!state.run.left)+'</div>';
-    if(!state.run.clear)actions+='<p class=hint>Battle fights to the death · '+skillOdds()+'% chance to use a ready skill each turn.</p>'+heroBar()+abilities();
+    if(!state.run.clear)actions+='<p class=hint>Defeat for '+byId.get(state.run.mob).resist+' shards · Battle fights to the death · '+skillOdds()+'% chance to use a ready skill each turn.</p>'+heroBar()+abilities();
     actions+='<div class=actions>'+(!state.run.clear&&state.run.success>=(state.run.room===3?2:1)?button('Slip past','slip()','mint'):'')+button(state.run.room===3&&state.run.clear?'Return home':'Extract','home(true)',state.run.clear?'cta':'')+(state.run.room<3&&state.run.clear?button('Choose path →','routeMenu()','mint'):'')+'</div>';
-    panel='<label>AT RISK</label><h2>'+state.run.gold+' gold · '+state.run.xp+' XP</h2><p>Extract to bank loot and XP.</p>'+state.run.finds.map(a=>'<div class=line>'+row(styled(a),rarity[a[2]]+' · '+bonus(a),'',icons[a[1]])+'</div>').join('')+'<div class=line>'+ (state.run.bag.map(i=>row('<span style="color:'+colors[i]+'">'+loot[i]+'</span>',rarity[i],'<strong>Sell '+value[i]+'</strong>')).join('')||'<p>Your bag is empty.</p>')+'</div>'+summary;
+    const haul=elements.map((name,i)=>state.run['shard'+i]?name+' ×'+state.run['shard'+i]:'').filter(Boolean)
+    const shardLine=haul.length?'<p>Forge shards · '+haul.join(' · ')+'</p>':''
+    panel='<label>AT RISK</label><h2>'+state.run.gold+' gold · '+state.run.xp+' XP</h2><p>Extract to bank loot and XP.</p>'+shardLine+state.run.finds.map(a=>'<div class=line>'+row(styled(a),rarity[a[2]]+' · '+bonus(a),'',icons[a[1]])+'</div>').join('')+'<div class=line>'+ (state.run.bag.map(i=>row('<span style="color:'+colors[i]+'">'+loot[i]+'</span>',rarity[i],'<strong>Sell '+value[i]+'</strong>')).join('')||'<p>Your bag is empty.</p>')+'</div>'+summary;
     if(state.run.bag.length&&!state.run.bet)panel+='<div class=actions>'+button('Gamble last item','gamble()')+'</div><p style="margin-top:10px">50% chance of losing it and its gold.</p>'
   }
   $('panel').innerHTML=panel;

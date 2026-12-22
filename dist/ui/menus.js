@@ -1,3 +1,4 @@
+import { economy } from '../data/progression.js'
 import { affinities, elementPicker, bossPreview, encounterElement } from './elements.js'
 import { tacticalGuide,nextHint } from './tactics.js'
 import { ability, moves, patterns } from '../data/abilities.js'
@@ -39,7 +40,7 @@ function classesMenu(){
   show('Choose your class',classes.map(([name,id,desc],i)=>row(name,desc,button(i===state.player.hero?'Active':'Choose','selectHero('+i+')','',state.player.hero===i))).join('')+'<p>Gear, stash and levels are shared between classes.</p>')
 }
 function workshop(){
-  return '<label>HIDEOUT UPGRADES</label>'+['Blacksmith','Alchemy lab','Scouting post'].map((title,i)=>row(title+' '+state.player.workshop[i]+'/3',['Unlock weapon enhancements up to +'+[0,3,6,10][state.player.workshop[i]]+'.','Start each run with '+state.player.workshop[i]+' healing potions.','+'+5*state.player.workshop[i]+'% gear drop chance in normal rooms.'][i],button(state.player.workshop[i]===3?'Max':(state.player.workshop[i]+1)*75+' gold','facility('+i+')','',state.player.workshop[i]>=3||state.player.gold<(state.player.workshop[i]+1)*75))).join('')+'<div class=line>'+button('Monster journal','journal()')+'</div>'
+  return '<label>HIDEOUT UPGRADES</label>'+['Blacksmith','Alchemy lab','Scouting post'].map((title,i)=>row(title+' '+state.player.workshop[i]+'/3',['Unlock weapon enhancements up to +'+economy.caps[state.player.workshop[i]]+'.','Start each run with '+state.player.workshop[i]+' healing potions.','+'+economy.scouting*state.player.workshop[i]+'% gear drop chance in normal rooms.'][i],button(state.player.workshop[i]===3?'Max':(state.player.workshop[i]+1)*75+' gold','facility('+i+')','',state.player.workshop[i]>=3||state.player.gold<(state.player.workshop[i]+1)*75))).join('')+'<div class=line>'+button('Monster journal','journal()')+'</div>'
 }
 function journal(){
   function entry(id){
@@ -49,7 +50,7 @@ function journal(){
       moves[key].signature ? monster.skill.name : moves[key].name
     )
     return '<p><b>'+enemies[id]+'</b> · '+traits[id]+'<br>'+tips[traits[id]]+
-      '<br>'+affinities(monster)+'<br><strong>'+skillInfo(id)+'</strong></p>'+
+      '<br>'+affinities(monster)+'<br>Defeat for '+monster.resist+' shards<br><strong>'+skillInfo(id)+'</strong></p>'+
       '<details><summary>Tactical moves</summary><p>'+sequence.join(' → ')+
       (monster.boss?'<br>Rage changes this sequence at half health.':'')+'</p></details>'
   }
@@ -59,7 +60,7 @@ function journal(){
 }
 function legendBook(){
   if(state.run)return
-  show('Legendary collection','<div class=codex><label>SOLAR SET · '+state.player.book.length+' / '+legends.length+' COLLECTED</label><progress max='+legends.length+' value="'+state.player.book.length+'"></progress><p>Extract to record a find permanently. Your first boss chest guarantees a named item while the book is empty. After that, boss chests have a 20% chance. Other elite chests have a 10% chance. Missing pieces drop first.</p>'+
+  show('Legendary collection','<div class=codex><label>SOLAR SET · '+state.player.book.length+' / '+legends.length+' COLLECTED</label><progress max='+legends.length+' value="'+state.player.book.length+'"></progress><p>Extract to record a find permanently. Your first boss chest guarantees a named item while the book is empty. After that, boss chests have a '+economy.boss+'% chance. Other elite chests have a '+economy.elite+'% chance. Missing pieces drop first.</p><p>Guaranteed within '+Math.max(1,economy.guaranteedChest-(state.player.dry??0))+' more boss or elite chests. Extract to save progress.</p>'+
  legends.map(([name,slot,power],i)=>{
     const j=state.player.owned.find(k=>named(gear[k])===i),known=state.player.book.includes(i)
     return '<section class="entry '+(known?'found':'')+'"><div>'+glyph(slot)+'</div><div><label>'+slots[slot]+' · '+(wearing(i)?'Equipped':j!==undefined?'In backpack':known?'Collected':'Undiscovered')+'</label><b>'+name+'</b><p>'+power+'</p></div>'+(j===undefined?'':button('View','inspectGear('+j+')'))+'</section>'
