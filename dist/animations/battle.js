@@ -3,12 +3,14 @@ import { actor, box, c, glow, ink } from './sprites.js'
 import { classes } from '../data/classes.js'
 import { state } from '../engine/state.js'
 
+const elementColors = ['#ff984e','#84deff','#83ed93','#d0abff','#ffed92','#ed88ff']
+
 function paintBattle(ms){
   const d=state.duel,age=Math.max(0,ms-d.start),death=d.dead&&age>=d.end
   const hero=age<760||!state.run.life,t=hero?age:age-760,blocked=!hero&&d.stop
   const lead=hero?1:-1,impact=t-330,dist=blocked||death?0:Math.pow(Math.sin(Math.PI*Math.min(1,t/700)),3)*104
   const recoil=blocked||death||impact<0?0:10*Math.sin(Math.PI*Math.min(1,impact/240))
-  const hue=hero?(d.skill<0?'#ffda89':['#6dffdc','#92cfff','#ff884e','#f192ff','#bb98ff'][state.player.hero]):'#ff657e'
+  const hue=hero?elementColors[state.run.element]??(d.skill<0?'#ffda89':['#6dffdc','#92cfff','#ff884e','#f192ff','#bb98ff'][state.player.hero]):'#ff657e'
   function fighter(right){
     const id=right?byId.get(state.run.mob).sprite:classes[state.player.hero][1],attacking=right!==hero,fallen=death&&(right?!state.run.life:state.run.hp<=0)
     const x=(right?263:97)+lead*(attacking?dist:recoil)

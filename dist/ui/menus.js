@@ -1,11 +1,12 @@
+import { affinities, elementPicker, bossPreview, encounterElement } from './elements.js'
 import { tacticalGuide,nextHint } from './tactics.js'
-import { ability } from '../data/abilities.js'
+import { ability, moves, patterns } from '../data/abilities.js'
 import { points, talent, tree, unlockedSkill } from '../characters/skills.js'
 import { skillInfo } from '../combat/monsters.js'
 import { classes, heroes } from '../data/classes.js'
 import { gear, legends, loot, slots } from '../data/items.js'
-import { monsterCount, areas, enemies, levels, routes, tips, traits } from '../data/world.js'
-import { rank, unlocked } from '../engine/dungeon.js'
+import { byId, monsterCount, areas, enemies, levels, routes, tips, traits } from '../data/world.js'
+import { rank, unlocked, apexAvailable } from '../engine/dungeon.js'
 import { state } from '../engine/state.js'
 import { stats } from '../inventory/equipment.js'
 import { named, wearing } from '../inventory/loot.js'
@@ -41,7 +42,20 @@ function workshop(){
   return '<label>HIDEOUT UPGRADES</label>'+['Blacksmith','Alchemy lab','Scouting post'].map((title,i)=>row(title+' '+state.player.workshop[i]+'/3',['Unlock weapon enhancements up to +'+[0,3,6,10][state.player.workshop[i]]+'.','Start each run with '+state.player.workshop[i]+' healing potions.','+'+5*state.player.workshop[i]+'% gear drop chance in normal rooms.'][i],button(state.player.workshop[i]===3?'Max':(state.player.workshop[i]+1)*75+' gold','facility('+i+')','',state.player.workshop[i]>=3||state.player.gold<(state.player.workshop[i]+1)*75))).join('')+'<div class=line>'+button('Monster journal','journal()')+'</div>'
 }
 function journal(){
-  show('Monster journal · '+state.player.seen.length+'/'+monsterCount,routes.map((ids,i)=>'<div class=line><label>'+areas[i]+'</label>'+ids.map(id=>state.player.seen.includes(id)?'<p><b>'+enemies[id]+'</b> · '+traits[id]+'<br>'+tips[traits[id]]+'<br><strong>'+skillInfo(id)+'</strong></p>':'<p>Undiscovered</p>').join('')+'</div>').join(''))
+  function entry(id){
+    if(!state.player.seen.includes(id))return '<p>Undiscovered</p>'
+    const monster=byId.get(id)
+    const sequence=(monster.pattern??patterns[monster.trait]).map(key=>
+      moves[key].signature ? monster.skill.name : moves[key].name
+    )
+    return '<p><b>'+enemies[id]+'</b> · '+traits[id]+'<br>'+tips[traits[id]]+
+      '<br>'+affinities(monster)+'<br><strong>'+skillInfo(id)+'</strong></p>'+
+      '<details><summary>Tactical moves</summary><p>'+sequence.join(' → ')+
+      (monster.boss?'<br>Rage changes this sequence at half health.':'')+'</p></details>'
+  }
+  show('Monster journal · '+state.player.seen.length+'/'+monsterCount,
+    routes.map((ids,i)=>'<div class=line><label>'+areas[i]+'</label>'+
+      ids.map(entry).join('')+'</div>').join(''))
 }
 function legendBook(){
   if(state.run)return
@@ -55,21 +69,22 @@ function legendBook(){
 
 function routeMenu(){
   if(!state.run||!state.run.clear||state.run.room>=3)return;
-  show('Choose the next path',row('Campfire','Heal up to 2 HP before the next room.',button('Rest','pathChoice(0)','mint'))+row('Elite vault','Guard gains 25% HP and +1 damage. Earn a guaranteed rare or better item and 10 extra XP.',button('Risk it','pathChoice(1)','cta')))
+  const challenge=apexAvailable()?row('Apex boss','Elite loot and XP. Boss gains 100% HP and +2 damage. Defeat it for 60 extra gold. No campfire heal.',button('Apex','pathChoice(2)')):''
+  show('Choose the next path',row('Campfire','Heal up to 2 HP before the next room.',button('Rest','pathChoice(0)','mint'))+row('Elite vault','Guard gains 25% HP and +1 damage. Earn a guaranteed rare or better item and 10 extra XP.',button('Risk it','pathChoice(1)','cta'))+challenge)
 }
 function skillHint(){
-  if(state.run.tactical)return nextHint()+
+  if(state.run.tactical)return nextHint()+encounterElement()+
     (state.run.shell?' · Weakened −'+state.run.shell:'')+(state.run.chill?' · Chilled':'')
   return '<br><b style="color:#ffcf78">'+(['After Strike','Incoming','After Recover and Strike'][state.run.turn%3])+'</b> · '+skillInfo(state.run.mob)+(state.run.shell?'<br>Weakened · −'+state.run.shell+' next attack (min 1)':'')+(state.run.chill?'<br>Chilled · narrower next steal':'')
 }
 function abilities(){
   return '<div class="actions tactics">'+button(state.run.guard?'Guarded':'Block ×'+state.run.blocks,'block()','',!state.run.blocks||state.run.guard||state.run.freeze)+button('Backstab','move(3)','',!state.run.backstab||state.run.alert>25||state.run.turn>0)+button('Potion ×'+state.run.potions,'heal()','',!state.run.potions||state.run.hp>=stats()[1])+'</div><p class=hint>Backstab before your first attack at 25 alert or less. A surviving guard counters.</p>'
 }
-function choose(tactical=false){
+function choose(tactical=false,selected=-1){
   const toggle='<div class=actions>'+button('Classic','choose()',tactical?'':'mint')+
     button('Tactical','choose(true)',tactical?'mint':'')+'</div>'
-  const intro=tactical?tacticalGuide():'<p>Classic rules. Choose Tactical for status effects, class passives and boss rage.</p>'
-  show('Dungeon map',toggle+intro+areas.map((a,i)=>row(a, ['Easy','Normal','Hard','Expert','Nightmare'][i]+' · '+(state.player.clears.includes(i)?'Cleared':unlocked(i)?'First clear: '+loot[i+1]:'Clear '+areas[i-1]),button(unlocked(i)?'Enter':'Locked','begin('+i+(tactical?',true':'')+')',unlocked(i)&&!state.player.clears.includes(i)?'cta':'',!unlocked(i)))).join('')+'<p>After each room, rest at a campfire or risk an elite fight for rare gear. Bosses always drop equipment.</p>')
+  const intro=tactical?elementPicker(selected)+tacticalGuide():'<p>Classic rules. Choose Tactical for status effects, class passives and boss rage.</p>'
+  show('Dungeon map',toggle+intro+areas.map((a,i)=>row(a, ['Easy','Normal','Hard','Expert','Nightmare'][i]+' · '+(state.player.clears.includes(i)?'Cleared':unlocked(i)?'First clear: '+loot[i+1]:'Clear '+areas[i-1])+(tactical&&unlocked(i)?bossPreview(i,selected):''),button(unlocked(i)?'Enter':'Locked','begin('+i+(tactical?',true'+(selected<0?'':','+selected):'')+')',unlocked(i)&&!state.player.clears.includes(i)?'cta':'',!unlocked(i)))).join('')+'<p>After each room, rest at a campfire or risk an elite fight for rare gear. Bosses always drop equipment.</p>')
 }
 
 export { progress, skillMenu, heroBar, classesMenu, workshop, journal, legendBook, routeMenu, skillHint, abilities, choose }

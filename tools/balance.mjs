@@ -1,0 +1,100 @@
+// Run from the repository root with node tools/balance.mjs [trials per class].
+import '../tests/setup.js'
+import '../dist/main.js'
+import { state } from '../dist/engine/state.js'
+import { fresh } from '../dist/saves/schema.js'
+import { begin, next } from '../dist/engine/dungeon.js'
+import { startBattle, tickBattle } from '../dist/combat/battle.js'
+import { rebuild } from '../dist/inventory/equipment.js'
+import { extras, recipes, equipment, legends, gear as catalog } from '../dist/data/items.js'
+import { elements } from '../dist/data/elements.js'
+import { heroes } from '../dist/data/classes.js'
+import { levels, areas } from '../dist/data/world.js'
+
+const trials = Number(process.argv[2] ?? 100)
+if (!Number.isSafeInteger(trials) || trials < 1) throw Error('Use a positive integer')
+const attunement = process.argv.find(s=>s.startsWith('--element='))?.split('=')[1]
+const choice = elements.indexOf(attunement)
+if(attunement!==undefined && choice<0)throw Error('Choose '+elements.join(', '))
+const lean = process.argv.includes('--lean')
+const full=process.argv.includes('--full')
+const cycle=Number(process.argv.find(s=>s.startsWith('--cycle='))?.split('=')[1]??0)
+const apex=process.argv.includes('--apex')
+const blade=process.argv.find(arg=>arg.startsWith('--blade='))?.split('=')[1]
+const chosen=blade && extras.find(item=>item[0]===blade)
+if(blade&&!chosen)throw Error('Unknown extra weapon')
+const builds = lean ? [
+  [1,[0],0,[1,0,0]],
+  [2,[0],0,[1,1,0]],
+  [3,[0,1],0,[1,1,1]],
+  [5,[0,1],1,[2,1,1]],
+  [7,[3,1],1,[2,1,1]]
+] : [
+  // Level, crafted gear IDs, training, equipped skill ranks
+  [1,[0],0,[1,1,0]],
+  [3,[0,1],1,[2,1,1]],
+  [5,[3,1],2,[2,2,2]],
+  [7,[3,4],3,[3,2,2]],
+  [9,[3,4,5],4,[4,3,2]]
+]
+// Isolate the weapon breakpoint in Shadow Abyss with all other variables fixed.
+if(process.argv.includes('--saber'))builds[3][1][0]=3
+function trial(area, hero, tactical, i, checkOnly=false) {
+  let seed = 17 + 7919*i + 541*hero + 37*area
+  Math.random = () => (seed = seed*16807 % 2147483647)/2147483647
+  const [level, gear, training, ranks] = builds[area]
+  state.run = null
+  const p = state.player = fresh()
+  Object.assign(p,{hero,cycle,xp:levels[level-1],level:training,owned:gear.slice(),clears:areas.slice(0,area).map((_,n)=>n)})
+  gear.forEach(id=>{p.wear[equipment[id].slot]=id})
+  if(chosen){
+    p.owned.push(recipes)
+    p.relics.push(chosen.slice())
+    p.wear[0]=recipes
+  }
+  if(full){
+    p.relics=legends.map(([name,slot,,stats])=>[name,slot,4,0,0,...stats])
+    p.relics.push(extras.find(a=>a[1]===7).slice())
+    p.relics.forEach((a,i)=>{
+      p.owned.push(recipes+i)
+      p.wear[a[1]]=recipes+i
+    })
+  }
+  rebuild()
+  p.trees[hero]={lv:[...ranks,0,0],bar:ranks.flatMap((n,i)=>n?[i]:[])}
+  if(choice>=0 && !p.wear.some(id=>catalog[id]?.[2]===choice))return null
+  if(checkOnly)return true
+  begin(area,tactical,choice)
+  if(!state.run)throw Error('Element unavailable for this build')
+  for(let room=1;room<=3;room++){
+    if(room>1)next(apex&&room===3,apex&&room===3)
+    startBattle()
+    for(let t=0;state.duel&&t<100;t++)tickBattle(state.duel.start+4000)
+    if(state.duel)throw Error('Stalemate against '+state.run.mob)
+    if(!state.run)return room-1
+    if(!state.run.clear)throw Error('Unresolved encounter')
+  }
+  return 3
+}
+console.log('Mode | Dungeon | Reached boss | Cleared | '+heroes.map(h=>h.name).join(' / '))
+const percent=(count,n)=> (100*count/n).toFixed(1)+'%'
+for(const tactical of [false,true])for(const [area,name] of areas.entries()){
+  if(choice>=0 && !tactical)continue
+  if(full&&area!==4)continue
+  if(apex&&area<3)continue
+  if(chosen&&area!==3)continue
+  if(process.argv.includes('--saber') && area!==3)continue
+  if(choice>=0 && trial(area,0,tactical,0,true)===null)continue
+  let reached=0, total=0
+  const wins=heroes.map((_,hero)=>{
+    let clears=0
+    for(let i=0;i<trials;i++){
+      const result=trial(area,hero,tactical,i)
+      if(result>=2)reached++
+      if(result===3)clears++
+    }
+    total+=clears
+    return percent(clears,trials)
+  })
+  console.log([tactical?'Tactical':'Classic',name,percent(reached,heroes.length*trials),percent(total,heroes.length*trials),wins.join(' / ')].join(' | '))
+}

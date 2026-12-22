@@ -1,3 +1,4 @@
+import { strength } from '../data/elements.js'
 import { validStatus } from '../combat/status.js'
 import { activeIds, heroes } from '../data/classes.js'
 import { currentHero } from '../engine/progression.js'
@@ -40,6 +41,8 @@ function checkSave(obj){
   const run=obj.run;
   if(run!==null){
     need(run&&validStatus(run))
+    need(run.element===undefined || (run.tactical && strength(run.element,obj.wear,list)>0))
+    need(run.apex===undefined||run.apex===true&&run.elite===true&&run.room===3&&obj.area>=3)
     const hero=heroes[obj.hero]
     need(run&&Object.keys(run).filter(key=>key.startsWith('cd')).every(key=>
       activeIds(hero).some(i=>key==='cd'+i && int(run[key],hero.skills[i].cd))))

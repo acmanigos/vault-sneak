@@ -29,4 +29,4 @@ for(let mob of routes.flat())for(let defense of ['none','guard','freeze']){
   move(0);
   assert(!state.run.chill)
 }
-state.player.seen=routes.flat();journal();console.log("60 cases passed")
+state.player.seen=routes.flat();journal();console.log(routes.flat().length*3,'cases passed')

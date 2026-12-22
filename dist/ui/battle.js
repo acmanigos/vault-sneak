@@ -1,3 +1,4 @@
+import { encounterElement } from './elements.js'
 import { badges } from './tactics.js'
 import { skillEffects, talent, tree } from '../characters/skills.js'
 import { classes } from '../data/classes.js'
@@ -18,9 +19,9 @@ function stageRound(){
   if(state.run.life&&!state.run.lastHit)d.stop=skillEffects(d.skill).stun?'Stunned':d.stop||'Deflected'
   state.run.hp=Math.max(0,state.run.hp);
   save()
-  $('top').innerHTML='<label>'+areas[state.player.area]+' · ROOM '+state.run.room+'/3</label><div class=duelHP>'+[classes[state.player.hero][0],enemies[state.run.mob]].map((name,i)=>'<div><b>'+name+'</b> <span id="hp'+i+'"></span><progress id="life'+i+'"></progress></div>').join('')+'</div>'
+  $('top').innerHTML='<label>'+areas[state.player.area]+(state.run.apex?' · APEX':'')+' · ROOM '+state.run.room+'/3</label><div class=duelHP>'+[classes[state.player.hero][0],enemies[state.run.mob]].map((name,i)=>'<div><b>'+name+'</b> <span id="hp'+i+'"></span><progress id="life'+i+'"></progress></div>').join('')+'</div>'
   $('play').innerHTML='<div class=duelText><label>⚔ BATTLE · ROUND '+d.round+'</label><h2 id=castName></h2><p id=detail role=status></p></div>'
-  $('panel').innerHTML=badges()+'<label>IN BATTLE</label><h2>'+state.run.gold+' gold · '+state.run.xp+' XP at risk</h2><p>'+skillOdds()+'% chance to use a ready skill each turn.</p>'+tree().bar.map(i=>row(talent(i).name,state.run['cd'+i]?'Cooldown · '+state.run['cd'+i]:'Ready')).join('')
+  $('panel').innerHTML=badges()+'<label>IN BATTLE</label><h2>'+state.run.gold+' gold · '+state.run.xp+' XP at risk</h2><p>'+skillOdds()+'% chance to use a ready skill each turn.'+encounterElement()+'</p>'+tree().bar.map(i=>row(talent(i).name,state.run['cd'+i]?'Cooldown · '+state.run['cd'+i]:'Ready')).join('')
   duelHUD(Math.max(0,performance.now()-d.start))
 }
 function duelHUD(age){
