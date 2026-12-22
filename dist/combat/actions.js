@@ -58,7 +58,8 @@ function move(a,skill=-1,automatic=false){
     log.push({side:'hero',id:skipped,amount:0})
     if(automatic)Object.assign(state.duel,{wound:r.life,healed:r.hp,skip:skipped})
   }else if(a===1||a===3){
-    let st=stats(),critical=Math.random()*100<st[5],amount=((used?heroHit(skill):damage())+(a===3?(currentHero().traits.backstab??1):0))*(critical?2:1);
+    const eliteBonus=r.elite?(power('eliteHit')?.value??0):0
+    let st=stats(),critical=Math.random()*100<st[5],amount=(eliteBonus+(used?heroHit(skill):damage())+(a===3?(currentHero().traits.backstab??1):0))*(critical?2:1);
     state.lastCrit=critical
     state.lastSkill=skill
     const boss=power('bossMultiplier'),repeat=power('repeat')

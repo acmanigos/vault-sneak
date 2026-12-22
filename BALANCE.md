@@ -73,3 +73,57 @@ The Phase 3.2 light benchmark and Phase 3.3 Neutral results matched across all f
 The Fire Wyrm resists Fire and is weak to Frost. Regular enemies also affect these full-run results. These trials use one matching piece per element. They do not predict how strong a two-piece set will be in every area.
 
 Run `node tools/balance.mjs 100 --lean` and repeat with `--element=Fire` or `--element=Frost`. An element filter only includes Tactical runs where the current loadout unlocks that element.
+
+## Phase 4.1 · Early progression
+
+Run `node tools/farming.mjs 120` with Node 24. Each fresh Spellthief crafts and equips the Iron dagger, fights all three rooms in Classic Forgotten Forest, takes campfires and extracts after the boss. Gold goes to the Blacksmith and then the dagger. The runner ignores gear drops, sells nothing and repeats six times per character.
+
+| First reached +3 | Characters |
+| --- | ---: |
+| Run 3 | 3 |
+| Run 4 | 116 |
+| Run 5 | 1 |
+
+All 720 attempts cleared in this seeded sample of 2,160 battles. The characters banked 39,672 gold and 2,880 shards in total. This measures the starter route in runs. It does not estimate playtime, other classes or later dungeon difficulty.
+
+### Tuning and playtesting
+
+- Edit `dist/data/progression.js` for gear chances, quality thresholds, shard payouts, enhancement costs and protection thresholds. Run `npm test` after changes.
+- The first boss chest still guarantees a named Legendary while the collection is empty. After five unsuccessful elite or boss chests the next qualifying chest is guaranteed. Extract to keep the item and the updated counter.
+- A kill yields shards matching the monster's resistance in either combat mode. Regular guards give one, elites and bosses give two, and Apex bosses give three. Slipping past grants no shards. Extraction banks them and defeat loses them.
+- Weapon levels +1 through +3 are guaranteed for gold alone. Higher levels cost matching shards. Chances are 90% through +6, 80% through +9 and 65% for +10. The third attempt at the same level on the same weapon always succeeds. Failure consumes only shards.
+- To test +4 on the Iron dagger, upgrade the Blacksmith twice and hunt the Fire Wyrm in Burning Citadel. Find other sources in Base → Monster journal. To check saved progress, reload with shards at risk and extract, then inspect Stash.
+- Export your save before playtesting on a separate preview origin. Phase 4.1 reads older slots. Earlier builds may reject a save containing new fields.
+
+## Phase 4.2 · Boss relics
+
+Each boss has one exclusive Legendary bonus drop. The ordinary chest and its guarantee roll independently. Defeat the boss in Classic or Tactical and extract to save the relic or advance its guarantee. Slipping past skips the roll. Owning a copy pauses drops until dismantled. Collection credit survives dismantling.
+
+| Boss | Relic | Equipped effect |
+| --- | --- | --- |
+| Elder Treant | Heartwood Knot | Campfires heal 2 extra HP |
+| Frost Drake | Rimeplate | One extra potion per dungeon |
+| Fire Wyrm | Emberclaw Grips | +1 damage before multipliers against elite and Apex enemies |
+| Shadow Lord | Duskstep Boots | One extra distraction stone per dungeon |
+| Ivory Wyvern | Ivory Aegis | One extra block in boss rooms |
+
+Normal, elite and Apex kills have 25%, 40% and 60% chances respectively. All paths share a separate counter per boss. Three extracted misses guarantee the next kill. Check Gear → Collection for progress. Rates live in `dist/data/progression.js` and items in `dist/data/relics.js`.
+
+The new roll changes the seeded sequence. Repeating `node tools/farming.mjs 120` on Phase 4.2 produced 25, 27, 17 and 51 first Heartwood Knots on runs one through four respectively. All 120 starters found it by the fourth clear. The same 720 clears banked 40,016 gold and 2,880 shards. Two characters reached +3 on run three, 116 on run four and two on run five. This benchmark leaves the new relic unequipped.
+
+## Phase 4.3 · Reforging
+
+At the hideout, dismantle an unequipped drop to collect its usual material and forge dust. Select an item in Gear and choose Reforge. The first roll adds two bonus lines if accepted. Later rolls replace these lines. You can lock either accepted line for one extra dust.
+
+| Tier | Gold per roll | Dust from dismantling | Bonus per line |
+| --- | ---: | ---: | ---: |
+| Common | 10 | 1 | 1–2 |
+| Uncommon | 15 | 1 | 1–2 |
+| Rare | 20 | 2 | 1–3 |
+| Epic | 25 | 2 | 1–3 |
+| Legendary | 30 | 3 | 1–4 |
+| Mythic | 35 | 3 | 1–4 |
+
+A roll costs one dust plus gold. One line adds Crit or Drain percentage points, the other adds Stealth or Dex. Existing combat caps still apply. Intrinsic stats, enhancements, passives and sets are preserved. Each unlocked line excludes its previous exact result.
+
+The roll count includes rejected previews. Payment happens before preview. Reopen the item to review a pending choice after closing or reloading. Dismantling is unavailable until you decide. Keep a separate backup before testing because older builds may reject new save fields.

@@ -1,3 +1,5 @@
+import { bossRelics, relicOf } from '../data/relics.js'
+import { economy } from '../data/progression.js'
 import { gear, legends, legendary, slots, drops, families, affixes, statRow } from '../data/items.js'
 import { chime } from '../engine/audio.js'
 import { state } from '../engine/state.js'
@@ -16,6 +18,9 @@ export function power(key){
   for(const item of legendary)
     if(item.effects[key]!=null && wearing(item.id) && (!best || item.effects[key]>best.value))
       best={name:item.name,value:item.effects[key]}
+  for(const item of bossRelics)
+    if(item.effects[key]!=null && relicOf(gear[state.player.wear[item.slot]])===item &&
+      (!best || item.effects[key]>best.value))best={name:item.name,value:item.effects[key]}
   return best
 }
 function skillOdds(){return power('skillOdds')?.value??60}
@@ -28,7 +33,7 @@ function legendaryGear(){
 }
 function randomGear(){
   let q=Math.random()*100+Math.min(16,state.player.area*2+stats()[4]+(state.run.elite?5:0));
-  let tier=Math.min(state.player.area+2,Math.max(state.run.elite||state.run.room===3?2:0,[36,63,84,96,108,120].findIndex(n=>q<n)));
+  let tier=Math.min(state.player.area+2,Math.max(state.run.elite||state.run.room===3?2:0,economy.tiers.findIndex(n=>q<n)));
   const slot=Math.floor(Math.random()*slots.length)
   const affix=affixes[Math.floor(Math.random()*affixes.length)]
   const roll=1+Math.floor(Math.random()*3)
@@ -41,13 +46,48 @@ function randomGear(){
   const name=families[tier]+' '+template.name+' of '+affix.name
   return [name,slot,tier,0,0,...statRow(bonuses)]
 }
+export function ownedRelic(item){
+  return state.player.owned.find(id=>relicOf(gear[id])===item)
+}
+export function relicRemaining(item){
+  return Math.max(1,economy.relic.guaranteed-(state.player.hunts?.[item.boss]?.misses??0))
+}
+function rollRelic(){
+  const r=state.run
+  if(r.room!==3||!r.clear||r.life!==0||r.hunt)return
+  const item=bossRelics.find(it=>it.boss===r.mob)
+  if(!item||ownedRelic(item)!==undefined)return
+  r.hunt=true
+  const rates=economy.relic
+  const chance=r.apex?rates.apex:r.elite?rates.elite:rates.normal
+  if(relicRemaining(item)>1&&Math.random()*100>=chance)return
+  return [item.name,item.slot,4,0,0,...statRow(item.stats)]
+}
+// Only extraction commits a kill to the guarantee. Older runs have no hunt flag.
+export function bankHunt(){
+  const {mob,hunt,finds}=state.run
+  if(!hunt)return
+  const won=finds.some(row=>relicOf(row)?.boss===mob)
+  const hunts=state.player.hunts??={}
+  const old=hunts[mob]
+  hunts[mob]={collected:won||!!old?.collected,misses:won?0:(old?.misses??0)+1}
+}
 function findGear(){
-  if(!(state.run.elite||state.run.room===3||state.run.room===1&&!state.player.relics.some(Boolean)||Math.random()<.33+.05*state.player.workshop[2]))return;
-  let special=state.run.room===3?(!state.player.book.length||Math.random()<.20):state.run.elite&&Math.random()<.10
+  if(!(state.run.elite||state.run.room===3||state.run.room===1&&!state.player.relics.some(Boolean)||Math.random()<(economy.gear+economy.scouting*state.player.workshop[2])/100))return;
+  const r=state.run, boss=r.room===3
+  let special=false
+  if(boss||r.elite){
+    const dry=r.dry??state.player.dry??0
+    special=(boss&&!state.player.book.length)||dry+1>=economy.guaranteedChest||
+      Math.random()<(boss?economy.boss:economy.elite)/100
+    r.dry=special?0:dry+1
+  }
   let a=special?legendaryGear():randomGear();
   state.run.finds.push(a)
-  if(special)chime(262,392,523,659,784,1047,1319,1568);else chime(523,659,784,1047);
-  revealLoot(a, special)
+  const relic=rollRelic()
+  if(relic)r.finds.push(relic)
+  if(special||relic)chime(262,392,523,659,784,1047,1319,1568);else chime(523,659,784,1047);
+  revealLoot(a, special, relic)
 }
 
 export { named, wearing, skillOdds, legendaryGear, randomGear, findGear }
