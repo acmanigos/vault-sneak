@@ -2,7 +2,7 @@ import { bossRelics, relicOf } from '../data/relics.js'
 import { elements } from '../data/elements.js'
 import { materialLimits } from '../data/rewards.js'
 import { rewardNote } from './mastery.js'
-import { shardCount } from '../data/progression.js'
+import { economy, shardCount } from '../data/progression.js'
 import { resetEncounter } from '../combat/tactics.js'
 import { activeIds } from '../data/classes.js'
 import { currentHero } from '../engine/progression.js'
@@ -58,7 +58,12 @@ function begin(i,tactical=false,element=-1){
   state.run.stones+=power("stone")?.value??0
   next()
 }
-export function campfireHeal(){return 2+(power("campfire")?.value??0)}
+export function campfireHeal(){
+  const {player,run}=state
+  const bonus=run?.room===2&&!run.tactical&&!player.cycle
+    ? economy.classicBossRest[player.area]??0 : 0
+  return 2+bonus+(power("campfire")?.value??0)
+}
 function next(elite=false,apex=false){
   if(apex&&(!elite||!apexAvailable()))return
   if(!state.run||state.run.room>=3||state.run.room&&!state.run.clear)return;

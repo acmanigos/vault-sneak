@@ -1,5 +1,5 @@
 import { addBonuses, dustYield } from './reforge.js'
-import { upgradeOffer } from '../data/progression.js'
+import { economy, upgradeOffer } from '../data/progression.js'
 import { passiveStats } from '../characters/effects.js'
 import { currentHero, rank, tree } from '../engine/progression.js'
 import { statRow, extras, families, gear, loot, recipes, value } from '../data/items.js'
@@ -134,8 +134,8 @@ else{
 }
 function facility(i){
   if(state.run)return;
-  let n=state.player.workshop[i],cost=(n+1)*75;
-  if(n>=3||state.player.gold<cost)return;
+  const cost=economy.facilityCosts[i]?.[state.player.workshop[i]]
+  if(cost==null||state.player.gold<cost)return
   state.player.gold-=cost;
   state.player.workshop[i]++;
   state.msg='Hideout upgraded.';

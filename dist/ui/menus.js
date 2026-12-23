@@ -42,7 +42,19 @@ function classesMenu(){
   show('Choose your class',classes.map(([name,id,desc],i)=>row(name,desc,button(i===state.player.hero?'Active':'Choose','selectHero('+i+')','',state.player.hero===i))).join('')+'<p>Gear, stash and levels are shared between classes.</p>')
 }
 function workshop(){
-  return '<label>HIDEOUT UPGRADES</label>'+['Blacksmith','Alchemy lab','Scouting post'].map((title,i)=>row(title+' '+state.player.workshop[i]+'/3',['Unlock weapon enhancements up to +'+economy.caps[state.player.workshop[i]]+'.','Start each run with '+state.player.workshop[i]+' healing potions.','+'+economy.scouting*state.player.workshop[i]+'% gear drop chance in normal rooms.'][i],button(state.player.workshop[i]===3?'Max':(state.player.workshop[i]+1)*75+' gold','facility('+i+')','',state.player.workshop[i]>=3||state.player.gold<(state.player.workshop[i]+1)*75))).join('')+'<div class=line>'+button('Bestiary','journal()')+'</div>'
+  const p=state.player
+  const descriptions=[
+    'Unlock weapon enhancements up to +'+economy.caps[p.workshop[0]]+'.',
+    'Start each run with '+p.workshop[1]+' healing potions.',
+    '+'+economy.scouting*p.workshop[2]+'% gear drop chance in normal rooms.'
+  ]
+  const facilities=['Blacksmith','Alchemy lab','Scouting post'].map((title,i)=>{
+    const level=p.workshop[i],cost=economy.facilityCosts[i][level]
+    return row(title+' '+level+'/3',descriptions[i],
+      button(cost==null?'Max':cost+' gold','facility('+i+')','',cost==null||p.gold<cost))
+  })
+  return '<label>HIDEOUT UPGRADES</label>'+facilities.join('')+
+    '<div class=line>'+button('Bestiary','journal()')+'</div>'
 }
 function relicCollection(){
   const rates=economy.relic

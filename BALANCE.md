@@ -145,3 +145,19 @@ Direct attacks earn fractional bonus damage after crit, equipment and repeat mul
 Threshold kills immediately qualify for loot. Boss materials use the first-clear material for that dungeon. A mastered relic roll is 30% normal, 45% elite or 65% Apex. The fourth eligible kill after three extracted misses remains guaranteed. Owning the relic still pauses drops. Mastery perks are independent of the ordinary chest.
 
 The Bestiary shows the probability of each material per roll after luck rerolls and the area cap. Named chest odds are included in gear odds. A boss relic is an independent additional drop. Progress bars show lifetime kills toward the next threshold.
+
+## Phase 4.5 first pass
+
+Run `node tools/balance.mjs 100 --lean` and repeat with `--upgrade=1`. Each cell is a Classic clear rate across 500 seeded runs, 100 per class. Each build uses its own area-specific weapon. Compare columns within each row. The two original columns use the same benchmark harness with the Phase 4.4 game.
+
+| Dungeon | Original +0 | New +0 | Original +1 | New +1 |
+| --- | ---: | ---: | ---: | ---: |
+| Burning Citadel | 66.0% | 66.0% | 93.8% | 93.8% |
+| Shadow Abyss | 14.0% | 26.4% | 62.0% | 83.4% |
+| Dragon Vault | 43.6% | 57.6% | 66.6% | 81.2% |
+
+Only the final Classic campfire in the last two dungeons heals 4 HP in cycle zero. Heartwood Knot still adds 2 before the health cap. Elite and Apex routes skip this rest. Reducing Eclipse healing favored Mage disproportionately, so the boss skills stay intact. At +1, Shadow Abyss clears range from 73% to 98% across classes and Dragon Vault from 67% to 100%. Standard builds still clear all 5,000 trials. Player runs with varied gear and manual tactics may differ substantially.
+
+The benchmark reports mean rounds across fights started, including losses. Use `--upgrade=0` through `--upgrade=10` for the equipped weapon or `--mastery=50` to give each monster in the tested dungeon 50 kills. These isolate combat effects and skip acquisition costs. Mastery starts with no fractional carry.
+
+In `node tools/farming.mjs 120`, lowering Blacksmith I from 75 to 50 gold took the number reaching +3 by run three from 17 to 101. All 120 reached it by run four and found Heartwood Knot by the fourth extracted kill. Existing facilities retain their levels. Later costs, shards, reforge prices, mastery thresholds and relic rates stay unchanged. Check late-game upgrade costs and class gaps with mixed loadouts before further tuning.

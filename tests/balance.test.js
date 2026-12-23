@@ -56,7 +56,7 @@ for(const area of [3,4])for(const tactical of [false,true]){
     const r=prepare(area,tactical)
     pathChoice(path)
     assert.equal(r.room,3)
-    assert.equal(r.hp,path?3:5)
+    assert.equal(r.hp,path?3:tactical?5:7)
     assert.equal(r.max,Math.ceil((area===3?26:34)*[1,1.25,2][path]))
     assert.equal(threat(r.max),area+path)
     assert.equal(checkSave(JSON.parse(state.lastRaw)).run.apex,path===2?true:undefined)

@@ -9,13 +9,22 @@ import { rebuild } from '../dist/inventory/equipment.js'
 import { extras, recipes, equipment, legends, gear as catalog } from '../dist/data/items.js'
 import { elements } from '../dist/data/elements.js'
 import { heroes } from '../dist/data/classes.js'
-import { levels, areas } from '../dist/data/world.js'
+import { levels, areas, monsters } from '../dist/data/world.js'
 
 const trials = Number(process.argv[2] ?? 100)
 if (!Number.isSafeInteger(trials) || trials < 1) throw Error('Use a positive integer')
 const attunement = process.argv.find(s=>s.startsWith('--element='))?.split('=')[1]
 const choice = elements.indexOf(attunement)
 if(attunement!==undefined && choice<0)throw Error('Choose '+elements.join(', '))
+const numberOption=(name,max)=>{
+  const raw=process.argv.find(s=>s.startsWith('--'+name+'='))?.split('=')[1]
+  const n=Number(raw??0)
+  if(!Number.isInteger(n)||n<0||n>max)throw Error('Invalid '+name)
+  return n
+}
+const upgrade=numberOption('upgrade',10)
+const mastery=numberOption('mastery',100)
+let turns=0,battles=0
 const lean = process.argv.includes('--lean')
 const full=process.argv.includes('--full')
 const cycle=Number(process.argv.find(s=>s.startsWith('--cycle='))?.split('=')[1]??0)
@@ -61,6 +70,19 @@ function trial(area, hero, tactical, i, checkOnly=false) {
     })
   }
   rebuild()
+  if(upgrade){
+    p.workshop[0]=upgrade<=3?1:upgrade<=6?2:3
+    p.upgrades[p.wear[0]]=upgrade
+  }
+  if(mastery){
+    p.mastery={}
+    p.seen=[]
+    for(const m of monsters)if(m.area===area){
+      p.seen.push(m.id)
+      p.kills+=mastery
+      p.mastery[m.id]={kills:mastery}
+    }
+  }
   p.trees[hero]={lv:[...ranks,0,0],bar:ranks.flatMap((n,i)=>n?[i]:[])}
   if(choice>=0 && !p.wear.some(id=>catalog[id]?.[2]===choice))return null
   if(checkOnly)return true
@@ -68,15 +90,21 @@ function trial(area, hero, tactical, i, checkOnly=false) {
   if(!state.run)throw Error('Element unavailable for this build')
   for(let room=1;room<=3;room++){
     if(room>1)next(apex&&room===3,apex&&room===3)
+    battles++
     startBattle()
-    for(let t=0;state.duel&&t<100;t++)tickBattle(state.duel.start+4000)
+    let rounds=0
+    for(let t=0;state.duel&&t<100;t++){
+      rounds=state.duel.round
+      tickBattle(state.duel.start+4000)
+    }
+    turns+=rounds
     if(state.duel)throw Error('Stalemate against '+state.run.mob)
     if(!state.run)return room-1
     if(!state.run.clear)throw Error('Unresolved encounter')
   }
   return 3
 }
-console.log('Mode | Dungeon | Reached boss | Cleared | '+heroes.map(h=>h.name).join(' / '))
+console.log('Mode | Dungeon | Turns/fight | Reached boss | Cleared | '+heroes.map(h=>h.name).join(' / '))
 const percent=(count,n)=> (100*count/n).toFixed(1)+'%'
 for(const tactical of [false,true])for(const [area,name] of areas.entries()){
   if(choice>=0 && !tactical)continue
@@ -85,6 +113,7 @@ for(const tactical of [false,true])for(const [area,name] of areas.entries()){
   if(chosen&&area!==3)continue
   if(process.argv.includes('--saber') && area!==3)continue
   if(choice>=0 && trial(area,0,tactical,0,true)===null)continue
+  turns=battles=0
   let reached=0, total=0
   const wins=heroes.map((_,hero)=>{
     let clears=0
@@ -96,5 +125,5 @@ for(const tactical of [false,true])for(const [area,name] of areas.entries()){
     total+=clears
     return percent(clears,trials)
   })
-  console.log([tactical?'Tactical':'Classic',name,percent(reached,heroes.length*trials),percent(total,heroes.length*trials),wins.join(' / ')].join(' | '))
+  console.log([tactical?'Tactical':'Classic',name,(turns/battles).toFixed(2),percent(reached,heroes.length*trials),percent(total,heroes.length*trials),wins.join(' / ')].join(' | '))
 }
