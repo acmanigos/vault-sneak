@@ -11,13 +11,13 @@ import { craft, enhance, equip, facility, forgeExtra, salvage, trade } from '../
 import { skillOdds } from '../inventory/loot.js'
 import { askReset, commitChange, exportSave, importSave, settings, switchSave } from '../saves/slots.js'
 import { $, button, modal, show } from './controls.js'
-import { inspectGear, slotDetail, selectPack, pickGear, reviewPack, confirmPack } from './gear.js'
+import { inspectGear, slotDetail, selectPack, pickGear, reviewPack, confirmPack, tuneGear } from './gear.js'
 import { choose, classesMenu, journal, legendBook, routeMenu, skillMenu } from './menus.js'
 import { render, switchTab } from './screen.js'
 
 const actions = {
   huntBoard, huntToggle, huntJob,
-  selectPack, pickGear, reviewPack, confirmPack,
+  selectPack, pickGear, reviewPack, confirmPack, tuneGear,
   pickRecipe, selectMaterial, recipeGroup: group=>pickRecipe(group),
   forgeView, forgeChoice, forgeRoll,
   settings, switchSave, exportSave, askReset, commitChange, trainSkill, slotSkill, refundSkills, move, selectHero, facility, journal, inspectGear, enhance, salvage, pathChoice, block, heal, slotDetail, legendBook, trade, begin, choose, classesMenu, skillMenu, switchTab, craft, forgeExtra, retry, startBattle, slip, home, routeMenu, gamble,
@@ -30,7 +30,7 @@ const actions = {
 function dispatch(command) {
   const match = /^([a-zA-Z]+)\(((?:(?:-?\d+|true|false)(?:,(?:-?\d+|true|false))*)?)\)$/.exec(command)
   if (!match || !Object.hasOwn(actions, match[1])) throw Error('Unknown action: ' + command)
-  const args = match[2] ? match[2].split(',').map(v => v === 'true' ? true : Number(v)) : []
+  const args = match[2] ? match[2].split(',').map(v => v === 'true' ? true : v === 'false' ? false : Number(v)) : []
   actions[match[1]](...args)
 }
 

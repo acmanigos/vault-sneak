@@ -49,7 +49,7 @@ function heal(){
   render()
 }
 function begin(i,tactical=false,element=-1){
-  if(element!==-1&&(!tactical||!strength(element,state.player.wear,gear)))return
+  if(element!==-1&&!strength(element,state.player.wear,gear,state.player.runes))return
   if(state.run||!unlocked(i))return;
   modal.close();
   state.player.area=i;

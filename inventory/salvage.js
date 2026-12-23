@@ -4,7 +4,7 @@ import { dustYield } from './reforge.js'
 export function bulkEligible(p,id){
   const item=p.relics[id-recipes]
   return !!item && item[2]<4 && !item[4] && !p.upgrades[id] &&
-    !p.forges?.[id] && !p.misses?.[id] && !p.wear.includes(id)
+    p.runes?.[id]===undefined && !p.forges?.[id] && !p.misses?.[id] && !p.wear.includes(id)
 }
 
 // Validate the entire request before changing any item or awarding materials.
@@ -28,6 +28,7 @@ export function dismantle(p,ids,bulk=true){
   const removed=new Set(ids)
   for(const id of ids){
     p.relics[id-recipes]=null
+    delete p.runes?.[id]
     delete p.forges?.[id]
     delete p.upgrades[id]
     delete p.misses?.[id]

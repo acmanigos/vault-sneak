@@ -1,3 +1,4 @@
+import { dungeons } from '../data/dungeons.js'
 import { huntKill } from '../engine/hunting.js'
 import { signatureOf, variants } from '../data/hunting.js'
 import { startTurn, apply } from './status.js'
@@ -8,7 +9,7 @@ import { currentHero } from '../engine/progression.js'
 import { heroHit, skillEffects, talent, tree } from '../characters/skills.js'
 import { counter, damage } from './damage.js'
 import { cast, intent, threat } from './monsters.js'
-import { strength, matchup, elementalDamage } from '../data/elements.js'
+import { elementHit } from './damage.js'
 import { gear } from '../data/items.js'
 import { byId, enemies, traits } from '../data/world.js'
 import { chime } from '../engine/audio.js'
@@ -80,16 +81,16 @@ function move(a,skill=-1,automatic=false){
       state.duel.twice=twice;
       state.duel.crown=crown
     }
+    const adjusted=elementHit(amount)
+    if(adjusted!==amount)log.push({side:'hero',id:adjusted>amount?'Weakness':'Resistance',amount:adjusted-amount})
+    amount=adjusted
     if(r.tactical){
-      const delta=matchup(byId.get(r.mob),r.element,strength(r.element,state.player.wear,gear))
-      const adjusted=elementalDamage(amount,delta)
-      if(adjusted!==amount)log.push({side:'hero',id:delta>0?'Weakness':'Resistance',amount:adjusted-amount})
-      amount=adjusted
       const result=heroStrike(r,hero,skill,amount,critical,log)
       amount=result.hits.reduce((sum,n)=>sum+n,0)
       st[6]=Math.min(50,st[6]+result.drain)
       if(automatic)state.duel.hits=result.hits
     }
+    if(r.apex)st[6]=Math.min(dungeons[state.player.area].apexDrain??50,st[6])
     let drain=Math.floor(Math.min(amount,state.run.life)*st[6]/100+(state.run.drain||0));
     state.run.drain=((state.run.drain||0)+Math.min(amount,state.run.life)*st[6]/100)%1;
     let healBy=effect.heal??0

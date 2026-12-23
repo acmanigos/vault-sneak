@@ -127,3 +127,7 @@ dialog::backdrop{background:#08051cce;backdrop-filter:blur(3px)}
   .destination b{font-size:14px}
   .packRemove{font-size:13px;padding:12px 4px}
 }
+
+.runeMark{display:inline-block;width:7px;height:7px;transform:rotate(45deg);background:currentColor;box-shadow:0 0 0 1px #191522;margin:0 7px 1px 2px;pointer-events:none}
+.tile .runeMark{position:absolute;top:6px;left:5px}
+.tile.named .runeMark{top:21px}

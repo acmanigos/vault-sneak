@@ -81,27 +81,29 @@ function legendBook(){
 
 function routeMenu(){
   if(!state.run||!state.run.clear||state.run.room>=3)return;
-  const challenge=apexAvailable()?row('Apex boss','Elite loot and XP. Boss gains 100% HP and +2 damage. Defeat it for 60 extra gold. No campfire heal.',button('Apex','pathChoice(2)')):''
+  const {apexAttack=2,apexDrain}=dungeons[state.player.area]
+  const drain=apexDrain?' Drain capped at '+apexDrain+'%.':''
+  const challenge=apexAvailable()?row('Apex boss','Elite loot and XP. Boss gains 100% HP and +'+apexAttack+' damage.'+drain+' Defeat it for 60 extra gold. No campfire heal.',button('Apex','pathChoice(2)')):''
   show('Choose the next path',row('Campfire','Heal up to '+campfireHeal()+' HP before the next room.',button('Rest','pathChoice(0)','mint'))+row('Elite vault','Guard gains 25% HP and +1 damage. Earn a guaranteed rare or better item and 10 extra XP.',button('Risk it','pathChoice(1)','cta'))+challenge)
 }
 function skillHint(){
   if(state.run.tactical)return nextHint()+encounterElement()+
     (state.run.shell?' · Weakened −'+state.run.shell:'')+(state.run.chill?' · Chilled':'')
-  return '<br><b style="color:#ffcf78">'+(['After Strike','Incoming','After Recover and Strike'][state.run.turn%3])+'</b> · '+skillInfo(state.run.mob)+(state.run.shell?'<br>Weakened · −'+state.run.shell+' next attack (min 1)':'')+(state.run.chill?'<br>Chilled · narrower next steal':'')
+  return encounterElement()+'<br><b style="color:#ffcf78">'+(['After Strike','Incoming','After Recover and Strike'][state.run.turn%3])+'</b> · '+skillInfo(state.run.mob)+(state.run.shell?'<br>Weakened · −'+state.run.shell+' next attack (min 1)':'')+(state.run.chill?'<br>Chilled · narrower next steal':'')
 }
 function abilities(){
   return '<div class="actions tactics">'+button(state.run.guard?'Guarded':'Block ×'+state.run.blocks,'block()','',!state.run.blocks||state.run.guard||state.run.freeze)+button('Backstab','move(3)','',!state.run.backstab||state.run.alert>25||state.run.turn>0)+button('Potion ×'+state.run.potions,'heal()','',!state.run.potions||state.run.hp>=stats()[1])+'</div><p class=hint>Backstab before your first attack at 25 alert or less. A surviving guard counters.</p>'
 }
 function choose(tactical=false,selected=-1){
-  const toggle='<div class=actions>'+button('Classic','choose()',tactical?'':'mint')+
-    button('Tactical','choose(true)',tactical?'mint':'')+'</div>'
-  const intro=tactical?elementPicker(selected)+tacticalGuide():'<p>Classic rules. Choose Tactical for status effects, class passives and boss rage.</p>'
+  const toggle='<div class=actions>'+button('Classic',selected<0?'choose()':'choose(false,'+selected+')',tactical?'':'mint')+
+    button('Tactical',selected<0?'choose(true)':'choose(true,'+selected+')',tactical?'mint':'')+'</div>'
+  const intro=elementPicker(selected,tactical)+(tactical?tacticalGuide():'<p>Classic rules. Choose Tactical for status effects, class passives and boss rage.</p>')
   const rooms=areas.map((name,i)=>{
     const open=unlocked(i),cleared=state.player.clears.includes(i)
     const {difficulty,material,shards}=dungeons[i]
     const detail=cleared?'Cleared':open?'First clear &middot; '+loot[material]+(shards?' + '+shards+' shards':''):'Clear '+areas[i-1]
-    const preview=tactical&&open?bossPreview(i,selected):''
-    const action='begin('+i+(tactical?',true'+(selected<0?'':','+selected):'')+')'
+    const preview=open?bossPreview(i,selected):''
+    const action='begin('+i+(selected>=0?','+tactical+','+selected:tactical?',true':'')+')'
     return '<div class="destination '+(cleared?'visited':open?'current':'locked')+'">'+
       '<div><label>0'+(i+1)+' / '+difficulty.toUpperCase()+'</label><b>'+name+'</b><p>'+detail+preview+'</p></div>'+
       button(open?'Enter':'Locked',action,open&&!cleared?'cta':'',!open)+'</div>'
