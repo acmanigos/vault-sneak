@@ -1,6 +1,7 @@
 import { forgePanel, stashPanel } from './workshop.js'
 import { elements } from '../data/elements.js'
 import { badges } from './tactics.js'
+import { masteredHit } from '../engine/mastery.js'
 import { points, tree, talent } from '../characters/skills.js'
 import { counter, damage } from '../combat/damage.js'
 import { intent } from '../combat/monsters.js'
@@ -30,7 +31,7 @@ function render(){
   $('gold').textContent='● '+state.player.gold+' gold';
   $('score').textContent='Best haul '+state.player.best+'  ·  '+state.player.kills+' kills · '+state.player.seen.length+'/'+monsterCount+' foes seen · '+state.player.clears.length+'/5 dungeons cleared';
   let st=stats(),homeView=!state.run;
-  $('top').innerHTML=homeView?'<label>HOME BASE</label>'+row('Thief’s Hideout','Your loot and equipment are safe here.',button('Map','choose()')):'<label>'+areas[state.player.area].toUpperCase()+'  /  ROOM '+state.run.room+' OF 3</label>'+row((state.run.apex?'Apex ':state.run.elite?'Elite ':'')+enemies[state.run.mob]+(state.run.room===3?' · Boss':''),state.run.life+' / '+state.run.max+' HP · '+traits[state.run.mob]+' · '+(state.run.clear?'Cleared':!state.run.tactical&&state.run.life<=damage()?'Finishing strike':((state.run.freeze?'Frozen':state.run.guard?'Guarded · '+intent():intent())+' · Counter −'+counter()+' HP')),'<strong>♥ '+state.run.hp+'/'+st[1]+'</strong>');
+  $('top').innerHTML=homeView?'<label>HOME BASE</label>'+row('Thief’s Hideout','Your loot and equipment are safe here.',button('Map','choose()')):'<label>'+areas[state.player.area].toUpperCase()+'  /  ROOM '+state.run.room+' OF 3</label>'+row((state.run.apex?'Apex ':state.run.elite?'Elite ':'')+enemies[state.run.mob]+(state.run.room===3?' · Boss':''),state.run.life+' / '+state.run.max+' HP · '+traits[state.run.mob]+' · '+(state.run.clear?'Cleared':!state.run.tactical&&state.run.life<=masteredHit(state.player,state.run,damage())?'Finishing strike':((state.run.freeze?'Frozen':state.run.guard?'Guarded · '+intent():intent())+' · Counter −'+counter()+' HP')),'<strong>♥ '+state.run.hp+'/'+st[1]+'</strong>');
   let summary='<div class=stats>'+st.map((v,i)=>'<div><b>'+v+'</b><small>'+labels[i]+'</small></div>').join('')+'</div>';
   let actions='',panel='';
   if(homeView){
@@ -38,7 +39,7 @@ function render(){
     const auto='<div class=autoSkills><div class=row><label>AUTO-BATTLE</label><b class=green>'+
       (bar.length?skillOdds()+'% when ready':'Basic attacks')+'</b></div><p>'+
       (bar.join(' · ')||'Equip an active skill in Skills.')+'</p></div>'
-    actions=row(classes[state.player.hero][0],classes[state.player.hero][2],button('Class','classesMenu()')+button('Skills · '+points()+' SP','skillMenu()','mint'))+'<p>'+ (state.player.wear.filter(j=>j>=0).map(j=>weapon(j)[0]).join(' · ')||'No gear equipped')+'</p>'+progress()+summary+auto+'<div class=actions>'+button('Enter dungeon →','choose()','cta')+'</div>';
+    actions=row(classes[state.player.hero][0],classes[state.player.hero][2],button('Class','classesMenu()')+button('Skills · '+points()+' SP','skillMenu()','mint'))+'<p>'+ (state.player.wear.filter(j=>j>=0).map(j=>weapon(j)[0]).join(' · ')||'No gear equipped')+'</p>'+progress()+summary+auto+'<div class=actions>'+button('Enter dungeon →','choose()','cta')+button('Bestiary','journal()')+'</div>';
     panel='<nav>'+['Gear','Stash','Forge','Base'].map((v,i)=>button(v,'switchTab('+i+')',i===state.tab?'sel':'')).join('')+'</nav>';
     if(!state.tab)panel+=gridPanel();
     if(state.tab===1)panel+=stashPanel()
