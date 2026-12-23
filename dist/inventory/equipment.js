@@ -1,4 +1,5 @@
-import { addBonuses, dustYield } from './reforge.js'
+import { dismantle, salvagePlan } from './salvage.js'
+import { addBonuses } from './reforge.js'
 import { economy, upgradeOffer } from '../data/progression.js'
 import { passiveStats } from '../characters/effects.js'
 import { currentHero, rank, tree } from '../engine/progression.js'
@@ -45,16 +46,8 @@ function enhance(i){
   inspectGear(i,state.msg)
 }
 function salvage(i){
-  if(state.run||state.player.forges?.[i]?.offer||i<recipes||state.player.wear.includes(i)||!state.player.owned.includes(i))return;
-  if(!confirm('Dismantle '+gear[i][0]+' permanently?'))return;
-  const dust=dustYield(gear[i][2])
-  state.player.dust=(state.player.dust??0)+dust
-  delete state.player.forges?.[i]
-  state.player.stash[gear[i][2]]++;
-  state.player.owned=state.player.owned.filter(j=>j!==i);
-  state.player.relics[i-recipes]=null;
-  delete state.player.upgrades[i];
-  delete state.player.misses?.[i]
+  if(state.run||!salvagePlan(state.player,[i],false)||!confirm('Dismantle '+gear[i][0]+' permanently?'))return
+  const {dust}=dismantle(state.player,[i],false)
   rebuild();
   modal.close();
   state.msg='Recovered a crafting material and '+dust+' forge dust.';

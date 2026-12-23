@@ -10,11 +10,12 @@ import { craft, enhance, equip, facility, forgeExtra, salvage, trade } from '../
 import { skillOdds } from '../inventory/loot.js'
 import { askReset, commitChange, exportSave, importSave, settings, switchSave } from '../saves/slots.js'
 import { $, button, modal, show } from './controls.js'
-import { inspectGear, slotDetail } from './gear.js'
+import { inspectGear, slotDetail, selectPack, pickGear, reviewPack, confirmPack } from './gear.js'
 import { choose, classesMenu, journal, legendBook, routeMenu, skillMenu } from './menus.js'
 import { render, switchTab } from './screen.js'
 
 const actions = {
+  selectPack, pickGear, reviewPack, confirmPack,
   pickRecipe, selectMaterial, recipeGroup: group=>pickRecipe(group),
   forgeView, forgeChoice, forgeRoll,
   settings, switchSave, exportSave, askReset, commitChange, trainSkill, slotSkill, refundSkills, move, selectHero, facility, journal, inspectGear, enhance, salvage, pathChoice, block, heal, slotDetail, legendBook, trade, begin, choose, classesMenu, skillMenu, switchTab, craft, forgeExtra, retry, startBattle, slip, home, routeMenu, gamble,
