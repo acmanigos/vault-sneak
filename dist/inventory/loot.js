@@ -1,3 +1,4 @@
+import { gearChance, relicChance, legendaryChance } from '../data/rewards.js'
 import { bossRelics, relicOf } from '../data/relics.js'
 import { economy } from '../data/progression.js'
 import { gear, legends, legendary, slots, drops, families, affixes, statRow } from '../data/items.js'
@@ -58,8 +59,7 @@ function rollRelic(){
   const item=bossRelics.find(it=>it.boss===r.mob)
   if(!item||ownedRelic(item)!==undefined)return
   r.hunt=true
-  const rates=economy.relic
-  const chance=r.apex?rates.apex:r.elite?rates.elite:rates.normal
+  const chance=relicChance(state.player,r)
   if(relicRemaining(item)>1&&Math.random()*100>=chance)return
   return [item.name,item.slot,4,0,0,...statRow(item.stats)]
 }
@@ -73,13 +73,14 @@ export function bankHunt(){
   hunts[mob]={collected:won||!!old?.collected,misses:won?0:(old?.misses??0)+1}
 }
 function findGear(){
-  if(!(state.run.elite||state.run.room===3||state.run.room===1&&!state.player.relics.some(Boolean)||Math.random()<(economy.gear+economy.scouting*state.player.workshop[2])/100))return;
+  const chance=gearChance(state.player,state.run)
+  if(chance<100&&Math.random()>=chance/100)return
   const r=state.run, boss=r.room===3
   let special=false
   if(boss||r.elite){
     const dry=r.dry??state.player.dry??0
-    special=(boss&&!state.player.book.length)||dry+1>=economy.guaranteedChest||
-      Math.random()<(boss?economy.boss:economy.elite)/100
+    const rate=legendaryChance(state.player,r)
+    special=rate===100||Math.random()<rate/100
     r.dry=special?0:dry+1
   }
   let a=special?legendaryGear():randomGear();

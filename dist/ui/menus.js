@@ -1,13 +1,14 @@
 import { bossRelics, relicOf } from '../data/relics.js'
 import { economy } from '../data/progression.js'
-import { affinities, elementPicker, bossPreview, encounterElement } from './elements.js'
+import { journal } from './bestiary.js'
+import { elementPicker, bossPreview, encounterElement } from './elements.js'
 import { tacticalGuide,nextHint } from './tactics.js'
-import { ability, moves, patterns } from '../data/abilities.js'
+import { ability } from '../data/abilities.js'
 import { points, talent, tree, unlockedSkill } from '../characters/skills.js'
 import { skillInfo } from '../combat/monsters.js'
 import { classes, heroes } from '../data/classes.js'
 import { gear, legends, loot, slots } from '../data/items.js'
-import { byId, monsterCount, areas, enemies, levels, routes, tips, traits } from '../data/world.js'
+import { areas, enemies, levels } from '../data/world.js'
 import { campfireHeal, rank, unlocked, apexAvailable } from '../engine/dungeon.js'
 import { state } from '../engine/state.js'
 import { stats } from '../inventory/equipment.js'
@@ -41,27 +42,11 @@ function classesMenu(){
   show('Choose your class',classes.map(([name,id,desc],i)=>row(name,desc,button(i===state.player.hero?'Active':'Choose','selectHero('+i+')','',state.player.hero===i))).join('')+'<p>Gear, stash and levels are shared between classes.</p>')
 }
 function workshop(){
-  return '<label>HIDEOUT UPGRADES</label>'+['Blacksmith','Alchemy lab','Scouting post'].map((title,i)=>row(title+' '+state.player.workshop[i]+'/3',['Unlock weapon enhancements up to +'+economy.caps[state.player.workshop[i]]+'.','Start each run with '+state.player.workshop[i]+' healing potions.','+'+economy.scouting*state.player.workshop[i]+'% gear drop chance in normal rooms.'][i],button(state.player.workshop[i]===3?'Max':(state.player.workshop[i]+1)*75+' gold','facility('+i+')','',state.player.workshop[i]>=3||state.player.gold<(state.player.workshop[i]+1)*75))).join('')+'<div class=line>'+button('Monster journal','journal()')+'</div>'
-}
-function journal(){
-  function entry(id){
-    if(!state.player.seen.includes(id))return '<p>Undiscovered</p>'
-    const monster=byId.get(id)
-    const sequence=(monster.pattern??patterns[monster.trait]).map(key=>
-      moves[key].signature ? monster.skill.name : moves[key].name
-    )
-    return '<p><b>'+enemies[id]+'</b> · '+traits[id]+'<br>'+tips[traits[id]]+
-      '<br>'+affinities(monster)+'<br>Defeat for '+monster.resist+' shards<br><strong>'+skillInfo(id)+'</strong></p>'+
-      '<details><summary>Tactical moves</summary><p>'+sequence.join(' → ')+
-      (monster.boss?'<br>Rage changes this sequence at half health.':'')+'</p></details>'
-  }
-  show('Monster journal · '+state.player.seen.length+'/'+monsterCount,
-    routes.map((ids,i)=>'<div class=line><label>'+areas[i]+'</label>'+
-      ids.map(entry).join('')+'</div>').join(''))
+  return '<label>HIDEOUT UPGRADES</label>'+['Blacksmith','Alchemy lab','Scouting post'].map((title,i)=>row(title+' '+state.player.workshop[i]+'/3',['Unlock weapon enhancements up to +'+economy.caps[state.player.workshop[i]]+'.','Start each run with '+state.player.workshop[i]+' healing potions.','+'+economy.scouting*state.player.workshop[i]+'% gear drop chance in normal rooms.'][i],button(state.player.workshop[i]===3?'Max':(state.player.workshop[i]+1)*75+' gold','facility('+i+')','',state.player.workshop[i]>=3||state.player.gold<(state.player.workshop[i]+1)*75))).join('')+'<div class=line>'+button('Bestiary','journal()')+'</div>'
 }
 function relicCollection(){
   const rates=economy.relic
-  return '<label>BOSS RELICS</label><p>Defeat the boss and extract. These bonus drops require a kill. Normal '+rates.normal+'% · Elite '+rates.elite+'% · Apex '+rates.apex+'%. Owning a copy stops duplicates.</p>'+
+  return '<label>BOSS RELICS</label><p>Defeat the boss and extract. Base chances before mastery. Normal '+rates.normal+'% · Elite '+rates.elite+'% · Apex '+rates.apex+'%. Owning a copy stops duplicates.</p>'+
     bossRelics.map(item=>{
       const id=ownedRelic(item), known=state.player.hunts?.[item.boss]?.collected
       const status=id===undefined?(known?'Dismantled · ':'')+'Guaranteed within '+relicRemaining(item)+' kills':

@@ -1,5 +1,6 @@
 import { startTurn, apply } from './status.js'
 import { plan, heroStrike, react, strike, updateRage } from './tactics.js'
+import { masteredHit, recordKill, bonusMaterial } from '../engine/mastery.js'
 import { activeIds } from '../data/classes.js'
 import { currentHero } from '../engine/progression.js'
 import { heroHit, skillEffects, talent, tree } from '../characters/skills.js'
@@ -67,6 +68,7 @@ function move(a,skill=-1,automatic=false){
     if(crown)amount=Math.round(amount*boss.value)
     const twice=!!repeat&&amount<state.run.life&&Math.random()<repeat.value
     if(twice)amount*=2
+    amount=masteredHit(state.player,r,amount,true)
     if(automatic){
       state.duel.twice=twice;
       state.duel.crown=crown
@@ -157,10 +159,14 @@ else if(hit){
   foeTurn?.finish()
   updateRage(r)
   if(!r.life){
-    state.player.kills++
+    recordKill(state.player,r)
     state.msg+='Defeated '+enemies[r.mob]+'! '
     const won=[]
-    while(r.left>0){won.push(drop());r.left--}
+    while(r.left>0){
+      won.push(drop())
+      if(bonusMaterial(state.player,r))r.masteryDrop=true
+      r.left--
+    }
     state.msg+=won.join(', ')
   }
   const revive=power('revive')

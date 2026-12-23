@@ -127,3 +127,21 @@ At the hideout, dismantle an unequipped drop to collect its usual material and f
 A roll costs one dust plus gold. One line adds Crit or Drain percentage points, the other adds Stealth or Dex. Existing combat caps still apply. Intrinsic stats, enhancements, passives and sets are preserved. Each unlocked line excludes its previous exact result.
 
 The roll count includes rejected previews. Payment happens before preview. Reopen the item to review a pending choice after closing or reloading. Dismantling is unavailable until you decide. Keep a separate backup before testing because older builds may reject new save fields.
+
+## Phase 4.4 · Bestiary and monster mastery
+
+Progress is per monster per save slot. Classic and Tactical share progress. A lethal action awards one kill before saving the death animation. Loading the animation again, stealing, slipping past and opening chests do not grant additional kills.
+
+| Kills | Regular reward | Boss kills | Boss reward |
+| ---: | --- | ---: | --- |
+| 1 | Color portrait | 1 | Color portrait |
+| 10 | +5% damage | 3 | +10 gold |
+| 25 | +10% kill materials | 5 | +1 dungeon material |
+| 50 | +10% damage replaces +5% | 10 | +5 percentage points to the exclusive relic roll |
+| 100 | Hunter crest | 25 | Sovereign crown |
+
+Direct attacks earn fractional bonus damage after crit, equipment and repeat multipliers, before elemental adjustments and shields. Every 100 hundredths yields one point. Each qualifying material roll from remaining kill attempts adds 10 hundredths. Every tenth roll awards a copy, without extra gold. Remainders persist per monster. Steal, gamble, shard, status and counter rewards are unchanged.
+
+Threshold kills immediately qualify for loot. Boss materials use the first-clear material for that dungeon. A mastered relic roll is 30% normal, 45% elite or 65% Apex. The fourth eligible kill after three extracted misses remains guaranteed. Owning the relic still pauses drops. Mastery perks are independent of the ordinary chest.
+
+The Bestiary shows the probability of each material per roll after luck rerolls and the area cap. Named chest odds are included in gear odds. A boss relic is an independent additional drop. Progress bars show lifetime kills toward the next threshold.

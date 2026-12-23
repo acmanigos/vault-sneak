@@ -1,4 +1,12 @@
-# Vault Sneak · Phase 3
+# Vault Sneak · Phase 4.4
+
+Open **Bestiary** at the Hideout or under Base. Pick a dungeon and a portrait. Sightings retain the old journal's skill and elemental details. Your first kill reveals the full-color portrait. Loot estimates the next kill using your equipment and chest guarantees. Mastery shows the next reward, completed tiers and cosmetic badge.
+
+The optional player.mastery map uses stable monster IDs. Older saves retain all sightings and total kills. Individual counts start at zero because earlier saves did not record kill attribution. Kills persist through capture, but extra loot still requires extraction. Back up your live slot before testing a development build. A pre-4.4 client may reject a new backup after the first kill.
+
+The thresholds are in dist/data/mastery.js. Reward odds are shared between the Bestiary and combat in dist/data/rewards.js. See BALANCE.md for the tuning and rounding rules.
+
+## Running the game
 
 Run `node preview.mjs` with Node 24 and open http://127.0.0.1:8080. Choose **Map → Tactical → Enter**. Classic is the default. Both modes use the same inventory, experience, and three browser-local slots. Back up your slot before switching builds. Phase 3 reads older saves. Finish a Tactical run before returning to a Phase 2 client, which cannot read active Tactical effects.
 

@@ -1,5 +1,7 @@
 import { bossRelics, relicOf } from '../data/relics.js'
 import { elements } from '../data/elements.js'
+import { materialLimits } from '../data/rewards.js'
+import { rewardNote } from './mastery.js'
 import { shardCount } from '../data/progression.js'
 import { resetEncounter } from '../combat/tactics.js'
 import { activeIds } from '../data/classes.js'
@@ -62,6 +64,8 @@ function next(elite=false,apex=false){
   if(!state.run||state.run.room>=3||state.run.room&&!state.run.clear)return;
   if(state.run.room&&!elite)state.run.hp=Math.min(stats()[1],state.run.hp+campfireHeal());
   state.run.room++;
+  delete state.run.masteryStep
+  delete state.run.masteryDrop
   let pool=routes[state.player.area].slice(0,-1).filter(m=>m!==state.run.mob);
   state.run.mob=state.run.room===3?routes[state.player.area].at(-1):pool[Math.floor(Math.random()*pool.length)];
   if(!state.player.seen.includes(state.run.mob))state.player.seen.push(state.run.mob);
@@ -117,6 +121,7 @@ function resolveRoom(){
       state.msg+=' Apex bounty +60 gold.'
     }
     if(!state.run.life){
+      state.msg+=rewardNote(state.player,state.run)
       const name=byId.get(state.run.mob).resist
       const key='shard'+elements.indexOf(name), count=shardCount(state.run)
       state.run[key]=(state.run[key]||0)+count
@@ -190,7 +195,7 @@ function drop(){
   let best=0;
   for(let i=0;i<=stats()[4]+Math.floor(state.player.area/2);i++){
     let n=Math.random()*100;
-    best=Math.max(best,[50,75,90,97,99.5,100].findIndex(x=>n<x))
+    best=Math.max(best,materialLimits.findIndex(x=>n<x))
   }
   best=Math.min(best,state.player.area+2);
   state.run.bag.push(best);
