@@ -1,4 +1,12 @@
-# Vault Sneak / Phase 5.0
+# Vault Sneak / Phase 5.1
+
+Open **Equipment** and inspect an item to change its rune. Spend one shard of the new element or restore the native element for free. Defeating a monster awards shards of its resistance when you extract. Runes preserve family bonuses, enhancement, reforge and unique powers. Bulk dismantling skips modified runes.
+
+Two and four matching runes give cumulative passive bonuses even on Neutral runs. Mix pairs or specialize. For example, four Frost pieces grant 7 HP, while two Fire and two Nature grant 1 ATK and 5% drain. Open **Element builds** to see all six paths.
+
+Combat ramps up after the Forest. The optional Sunken Court and Tempest Spire Apex bosses gain +6 and +7 attack respectively and limit drain to 5%. Existing save slots and backups can be loaded. Keep a backup before playing development builds.
+
+## Phase 5.0
 
 Clear Dragon Vault to enter **Sunken Court**. Clear the Court to unlock **Tempest Spire**. Existing Dragon Vault clears count. New Game+ remains available after Dragon Vault. The expansion supports Classic, Tactical, Elite and Apex routes, hunts, mastery and signature drops.
 
@@ -22,15 +30,15 @@ The thresholds are in dist/data/mastery.js. Reward odds are shared between the B
 
 Run `node preview.mjs` with Node 24 and open http://127.0.0.1:8080. Choose **Map → Tactical → Enter**. Classic is the default. Both modes use the same inventory, experience, and three browser-local slots. Back up your slot before switching builds. Phase 3 reads older saves. Finish a Tactical run before returning to a Phase 2 client, which cannot read active Tactical effects.
 
-## Phase 3.3 elements
+## Elemental damage
 
-Open Map, select Tactical, and pick one equipped element before entering. Neutral is the default. Classic rules are unchanged. The map previews the boss matchup. The journal lists discovered monsters.
+Open Map in Classic or Tactical and pick one equipped element before entering. Neutral is the default. The map previews the boss matchup. The journal lists discovered monsters.
 
 | Family | Ash | Mist | Jade | Astral | Solar | Void |
 | --- | --- | --- | --- | --- | --- | --- |
 | Element | Fire | Frost | Nature | Storm | Light | Shadow |
 
-One equipped piece grants +1 damage against a weakness. Two or more matching pieces grant +2 total. Resistance subtracts 1, with a minimum of one damage before shields. The adjustment happens once per direct action after critical and equipment multipliers, before shield absorption and hit splitting. Damage over time, counters and reflected damage are unchanged.
+One, two and four matching pieces grant +25%, +40% and +60% against a weakness. Resistance reduces damage by 30%. Round the change to the nearest point, minimum one point of change and one damage on positive hits before shields. The adjustment happens once per direct action after critical and equipment multipliers, before shield absorption and hit splitting. Damage over time, counters and reflected damage are unchanged.
 
 The selected element lasts until extraction or defeat and is stored on the active run. Old saves default to Neutral. For new monsters, set distinct weak and resist names from dist/data/elements.js.
 

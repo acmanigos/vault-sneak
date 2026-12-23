@@ -5,6 +5,8 @@ import { dustYield } from '../inventory/reforge.js'
 import { bossRelics, relicOf } from '../data/relics.js'
 import { economy, upgradeOffer } from '../data/progression.js'
 import { monsters, areas } from '../data/world.js'
+import { inscribe } from '../inventory/runes.js'
+import { buildChange, buildPanel, mark, runePanel } from './builds.js'
 import { elements } from '../data/elements.js'
 import { colors, families, gear, labels, legends, loot, rarity, recipes, slots } from '../data/items.js'
 import { state } from '../engine/state.js'
@@ -17,7 +19,7 @@ import { $, button, row, show, modal } from './controls.js'
 function styled(a){
   return '<span style="color:'+colors[a[2]]+'">'+a[0].replaceAll('&','&amp;').replaceAll('<','&lt;')+'</span>'
 }
-function compare(a){
+function compare(a,id){
   let j=state.player.wear[a[1]],old=j<0?[]:weapon(j);
   let changes=labels.map((name,k)=>{
     let n=(a[5+k]||0)-(old[5+k]||0);
@@ -27,6 +29,7 @@ function compare(a){
   after[a[1]]=a[2];
   let count=families.map((_,i)=>after.filter(t=>t===i).length),deltaHp=count.filter(v=>v>=2).length*2-sets().totals[1],deltaAtk=count.filter(v=>v>=4).length-sets().totals[0];
   if(deltaHp||deltaAtk)changes.push('Set change '+(deltaHp>0?'+':'')+deltaHp+' HP / '+(deltaAtk>0?'+':'')+deltaAtk+' ATK');
+  if(id!==undefined)changes.push(...buildChange(id))
   return '<p>Compared with '+(old[0]||'empty slot')+'</p><p>'+(changes.join(' · ')||'Same stats')+'</p>'
 }
 function upgradePanel(i,a){
@@ -47,11 +50,16 @@ function upgradePanel(i,a){
     (chance<100?'<p>Failure costs shards only. Attempt '+attempt+' of '+economy.guaranteedAttempt+'. The last attempt is guaranteed.</p>':'')+
     button('Enhance · '+gold+' gold','enhance('+i+')','',!ready)+'</div>'
 }
+export function tuneGear(id,e){
+  if(!inscribe(state,id,e))return
+  render()
+  inspectGear(id,elements[e]+' rune active.')
+}
 function inspectGear(i,note=''){
   if(state.run||!state.player.owned.includes(i))return;
   const a=weapon(i),worn=state.player.wear.includes(i)
-  show(slots[a[1]],'<div class=reveal style="--shine:'+colors[a[2]]+'"><div>'+gearArt(a,glyph(a[1]))+'</div><label>'+families[a[2]]+' set · '+(i>=recipes&&!a[4]?rarity[a[2]]:'Crafted')+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a)+'</p></div>'+(worn?'<p>Equipped</p>':compare(a))+'<div class=actions>'+button(worn?'Remove':'Equip','equipItem('+i+')','mint')+'</div>'+
- (note?'<p>'+note+'</p>':'')+upgradePanel(i,a)+forgeLink(i)+
+  show(slots[a[1]],'<div class=reveal style="--shine:'+colors[a[2]]+'"><div>'+gearArt(a,glyph(a[1]))+'</div><label>'+families[a[2]]+' set · '+(i>=recipes&&!a[4]?rarity[a[2]]:'Crafted')+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a,i)+'</p></div>'+(worn?'<p>Equipped</p>':compare(a,i))+'<div class=actions>'+button(worn?'Remove':'Equip','equipItem('+i+')','mint')+'</div>'+
+ (note?'<p>'+note+'</p>':'')+runePanel(i)+upgradePanel(i,a)+forgeLink(i)+
  (!worn&&i>=recipes&&!state.player.forges?.[i]?.offer?'<div class=line>'+button('Dismantle for 1 '+loot[a[2]]+' + '+dustYield(a[2])+' dust','salvage('+i+')','danger')+'</div>':''))
 }
 const paths=[
@@ -68,7 +76,7 @@ function glyph(i){
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="'+paths[i]+'"/><path fill="#fff" opacity=".55" d="M12 2h3v3h-3z"/></svg>'
 }
 function slotDetail(i){
-  show(slots[i],'<div class=reveal><div class=gold>'+glyph(i)+'</div><p>Empty slot</p></div><p>Find '+slots[i].toLowerCase()+' gear in chests or craft equipment in the forge.</p>'+state.player.owned.filter(j=>gear[j][1]===i).map(j=>row(styled(weapon(j)),bonus(weapon(j)),button('Compare','inspectGear('+j+')'))).join(''))
+  show(slots[i],'<div class=reveal><div class=gold>'+glyph(i)+'</div><p>Empty slot</p></div><p>Find '+slots[i].toLowerCase()+' gear in chests or craft equipment in the forge.</p>'+state.player.owned.filter(j=>gear[j][1]===i).map(j=>row(styled(weapon(j)),bonus(weapon(j),j),button('Compare','inspectGear('+j+')'))).join(''))
 }
 // Selection lives only in the current backpack view, never in a save.
 let selection=null,review=null,starting=false
@@ -137,11 +145,11 @@ function packTiles(spare){
   return spare.map(j=>tile(j,gear[j][1],false)).join('')+'<div class=emptyCell></div>'.repeat(Math.max(0,12-spare.length))
 }
 function tile(id,i,worn){
-  let empty=id<0,a=empty?null:weapon(id),name=empty?'Empty '+slots[i]:a[0],kind=empty?'':families[a[2]]+' · '+(id<recipes||a[4]?'Crafted':rarity[a[2]]),hint=empty?name:slots[i]+' · '+name+' — '+kind+' — '+bonus(a);
+  let empty=id<0,a=empty?null:weapon(id),name=empty?'Empty '+slots[i]:a[0],kind=empty?'':families[a[2]]+' · '+(id<recipes||a[4]?'Crafted':rarity[a[2]]),hint=empty?name:slots[i]+' · '+name+' — '+kind+' — '+bonus(a,id);
   const picking=selection&&!worn,locked=picking&&!bulkEligible(state.player,id)
   const attrs=picking?(locked?' disabled':' aria-pressed="'+selection.has(id)+'"'):''
   const action=picking?'pickGear('+id+')':empty?'slotDetail('+i+')':'inspectGear('+id+')'
-  return '<button'+attrs+' class="tile '+(empty?'blank':named(a)>=0||relicOf(a)||signatureOf(a)?'named':'')+'" style="--item:'+(empty?'#847999':colors[a[2]])+'" aria-label="'+hint+'" title="'+hint+'" data-slot="'+i+'" data-item="'+id+'" draggable="false" data-action="'+action+'">'+gearArt(a,glyph(i))+(worn?'<span>'+slots[i]+'</span>':'')+(!empty&&state.player.upgrades[id]?'<sup>+'+state.player.upgrades[id]+'</sup>':'')+'</button>'
+  return '<button'+attrs+' class="tile '+(empty?'blank':named(a)>=0||relicOf(a)||signatureOf(a)?'named':'')+'" style="--item:'+(empty?'#847999':colors[a[2]])+'" aria-label="'+hint+'" title="'+hint+'" data-slot="'+i+'" data-item="'+id+'" draggable="false" data-action="'+action+'">'+gearArt(a,glyph(i))+(empty?'':mark(state.player.runes?.[id]??a[2]))+(worn?'<span>'+slots[i]+'</span>':'')+(!empty&&state.player.upgrades[id]?'<sup>+'+state.player.upgrades[id]+'</sup>':'')+'</button>'
 }
 function gridPanel(){
   // Any unrelated render (equip, slot switch, filter) ends selection.
@@ -156,7 +164,7 @@ function gridPanel(){
     '<p class=hint>Select gear to dismantle. Dimmed items are protected. Filters reset selection.</p>':
     '<p class=hint>'+(spare.length?'Drag to a matching slot or tap an item to compare.':state.filterSlot>=0?'No spare gear of this type.':'Forge equipment or extract gear from a dungeon.')+'</p>'
   const collected=bossRelics.filter(item=>state.player.hunts?.[item.boss]?.collected).length
-  return '<div class=row><label>EQUIPMENT</label>'+button('Collection · '+(state.player.book.length+collected)+'/'+(legends.length+bossRelics.length),'legendBook()','bookBtn')+'<small>'+state.player.wear.filter(j=>j>=0).length+' / 8</small></div><div class=kit>'+state.player.wear.map((j,i)=>tile(j,i,true)).join('')+'</div><p class=setnote>'+(activeSets.length?activeSets.join('<br>'):'Same set · 2 pieces +2 HP · 4 pieces +1 ATK')+'</p><div class="line row"><label>BACKPACK · '+spare.length+'</label>'+select+'<select aria-label="Filter gear" data-filter>'+['All gear',...slots].map((s,i)=>'<option value="'+(i-1)+'" '+(state.filterSlot===i-1?'selected':'')+'>'+s+'</option>').join('')+'</select></div>'+controls+'<div class=pack id=pack>'+list+'</div>'+hint+'<div class=line>'+row('Training '+state.player.level+'/5','+1 permanent HP',button(30*(state.player.level+1)+' gold','trade(-1)','',state.player.level>=5||state.player.gold<30*(state.player.level+1)))+'</div>'
+  return '<div class=row><label>EQUIPMENT</label>'+button('Collection · '+(state.player.book.length+collected)+'/'+(legends.length+bossRelics.length),'legendBook()','bookBtn')+'<small>'+state.player.wear.filter(j=>j>=0).length+' / 8</small></div><div class=kit>'+state.player.wear.map((j,i)=>tile(j,i,true)).join('')+'</div><p class=setnote>'+(activeSets.length?activeSets.join('<br>'):'Same set · 2 pieces +2 HP · 4 pieces +1 ATK')+'</p>'+buildPanel()+'<div class="line row"><label>BACKPACK · '+spare.length+'</label>'+select+'<select aria-label="Filter gear" data-filter>'+['All gear',...slots].map((s,i)=>'<option value="'+(i-1)+'" '+(state.filterSlot===i-1?'selected':'')+'>'+s+'</option>').join('')+'</select></div>'+controls+'<div class=pack id=pack>'+list+'</div>'+hint+'<div class=line>'+row('Training '+state.player.level+'/5','+1 permanent HP',button(30*(state.player.level+1)+' gold','trade(-1)','',state.player.level>=5||state.player.gold<30*(state.player.level+1)))+'</div>'
 }
 function bindGrid(){
   if(state.run||state.tab||selection)return;
@@ -209,9 +217,9 @@ function bindGrid(){
   }
 }
 
-function bonus(a){
+function bonus(a,id){
   const i=named(a),relic=relicOf(a);
-  return elements[a[2]]+' · '+a.slice(5).map((v,i)=>v?'+'+v+' '+labels[i]:'').filter(Boolean).join(' · ')+(relic?' · ✦ '+relic.description:signatureOf(a)?' / '+signatureOf(a).description:i<0?'':' · ✦ '+legends[i][2])
+  return elements[state.player.runes?.[id]??a[2]]+' · '+a.slice(5).map((v,i)=>v?'+'+v+' '+labels[i]:'').filter(Boolean).join(' · ')+(relic?' · ✦ '+relic.description:signatureOf(a)?' / '+signatureOf(a).description:i<0?'':' · ✦ '+legends[i][2])
 }
 
 function revealLoot(a, special, relic, signature) {

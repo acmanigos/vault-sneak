@@ -4,9 +4,8 @@ import { icon, inventoryTabs, health, roomTrack, haulList } from './hud.js'
 import { forgePanel, stashPanel } from './workshop.js'
 import { elements } from '../data/elements.js'
 import { badges } from './tactics.js'
-import { masteredHit } from '../engine/mastery.js'
 import { points, tree, talent } from '../characters/skills.js'
-import { counter, damage } from '../combat/damage.js'
+import { counter, previewHit } from '../combat/damage.js'
 import { intent } from '../combat/monsters.js'
 import { classes } from '../data/classes.js'
 import { icons, labels, rarity } from '../data/items.js'
@@ -42,7 +41,7 @@ function render(){
   }else{
     const name=variantLabel(r)+enemies[r.mob]+(r.room===3?' &middot; Boss':'')
     const v=variants[r.variant]
-    const next=r.clear?'Cleared':!r.tactical&&r.life<=masteredHit(state.player,r,damage())?'Finishing strike':
+    const next=r.clear?'Cleared':!r.tactical&&r.life<=previewHit()?'Finishing strike':
       (r.freeze?'Frozen':r.guard?'Guarded':intent())+' &middot; Counter -'+counter()+' HP'
     $('top').innerHTML='<div class=row><label>'+areas[state.player.area].toUpperCase()+' / ROOM '+r.room+' OF 3</label>'+
       roomTrack(r.room,r.clear)+'</div><div class=vitals>'+health(classes[state.player.hero][0],r.hp,st[1])+

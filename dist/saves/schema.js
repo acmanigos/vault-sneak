@@ -33,7 +33,7 @@ function checkSave(obj){
   const array=(v,n,fn)=>Array.isArray(v)&&v.length===n&&v.every(fn);
   const item=a=>Array.isArray(a)&&a.length===12&&typeof a[0]==='string'&&/^[a-zA-Z0-9 +'-]{1,80}$/.test(a[0])&&int(a[1],slots.length-1)&&int(a[2],5)&&a.slice(1).every(v=>int(v,200));
   function need(b){if(!b)throw Error('Invalid save')}
-  need(obj&&typeof obj==='object'&&Object.keys(obj).every(k=>Object.hasOwn(fresh(),k)||['mastery','shards','misses','dry','hunts','hunting','dust','forges'].includes(k)));
+  need(obj&&typeof obj==='object'&&Object.keys(obj).every(k=>Object.hasOwn(fresh(),k)||['mastery','shards','misses','dry','hunts','hunting','dust','forges','runes'].includes(k)));
   need(['gold','xp','level','wins','kills','best','cycle'].every(k=>int(obj[k]))&&int(obj.level,5)&&int(obj.hero,heroes.length-1)&&int(obj.area,areas.length-1));
   need(array(obj.stash,6,v=>int(v))&&array(obj.workshop,3,v=>int(v,3)));
   need(Array.isArray(obj.relics)&&obj.relics.length<=20000&&obj.relics.every(a=>a===null||item(a)));
@@ -53,6 +53,11 @@ function checkSave(obj){
   if(obj.hunts!==undefined)need(obj.hunts&&Object.getPrototypeOf(obj.hunts)===Object.prototype&&
     Object.entries(obj.hunts).every(([id,h])=>bossRelics.some(item=>String(item.boss)===id)&&
       h&&typeof h.collected==='boolean'&&int(h.misses)))
+  if(obj.runes!==undefined){
+    const owned=new Set(obj.owned)
+    need(obj.runes&&Object.getPrototypeOf(obj.runes)===Object.prototype&&
+      Object.entries(obj.runes).every(([id,e])=>String(+id)===id&&owned.has(+id)&&int(e,5)&&e!==list[id][2]))
+  }
   if(obj.shards!==undefined)need(array(obj.shards,6,v=>int(v)))
   if(obj.dry!==undefined)need(int(obj.dry))
   if(obj.misses!==undefined)need(obj.misses&&Object.getPrototypeOf(obj.misses)===Object.prototype&&Object.entries(obj.misses).every(
@@ -64,7 +69,7 @@ function checkSave(obj){
       bossRelics.some(item=>item.boss===run.mob&&byId.get(item.boss).area===obj.area))
     need(run.dry===undefined||int(run.dry))
     for(let i=0;i<6;i++)need(run['shard'+i]===undefined||int(run['shard'+i],100))
-    need(run.element===undefined || (run.tactical && strength(run.element,obj.wear,list)>0))
+    need(run.element===undefined || strength(run.element,obj.wear,list,obj.runes)>0)
     need(run.apex===undefined||run.apex===true&&run.elite===true&&run.room===3&&obj.area>=3)
     const hero=heroes[obj.hero]
     need(run&&Object.keys(run).filter(key=>key.startsWith('cd')).every(key=>

@@ -1,23 +1,23 @@
-import { elements, strength, matchup } from '../data/elements.js'
+import { elements, strength, matchup, percent } from '../data/elements.js'
 import { gear, families } from '../data/items.js'
 import { byId, routes } from '../data/world.js'
 import { state } from '../engine/state.js'
 
 function power(index) {
-  return strength(index, state.player.wear, gear)
+  return strength(index, state.player.wear, gear, state.player.runes)
 }
 
-export function elementPicker(selected) {
+export function elementPicker(selected,tactical) {
   const options = ['Neutral', ...elements].map((label, i) => {
     const index = i - 1
     const bonus = power(index)
     if (index >= 0 && !bonus) return ''
-    const action = index < 0 ? 'choose(true)' : 'choose(true,' + index + ')'
+    const action = 'choose('+tactical+(index<0?'':','+index)+')'
     return '<button data-action="'+action+'" aria-pressed="'+(selected===index)+'">'+
-      label+(bonus?' +'+bonus:'')+'</button>'
+      label+(bonus?' +'+percent(bonus)+'%':'')+'</button>'
   }).join('')
   return '<section class="attune"><label>Element for this run</label><div>'+options+
-    '</div><p>Equip one piece for +1 against weaknesses or two matching pieces for +2. Resistance reduces damage by 1. Neutral skips both.</p>'+
+    '</div><p>Weakness +25 / 40 / 60% with 1 / 2 / 4 matching pieces. Resistance -30%. Neutral skips both. Change runes in Equipment.</p>'+
     '<details><summary>Gear families</summary><p>'+families.map((name,i)=>name+' → '+elements[i]).join(' · ')+'</p></details></section>'
 }
 
@@ -28,14 +28,14 @@ export function affinities(m) {
 export function bossPreview(area, selected) {
   const boss = byId.get(routes[area].at(-1))
   const delta = matchup(boss, selected, power(selected))
-  return '<br>Boss · '+affinities(boss)+(delta ? ' ('+(delta>0?'+':'')+delta+')' : '')
+  return '<br>Boss · '+affinities(boss)+(delta ? ' ('+(delta>0?'+':'')+percent(delta)+'%)' : '')
 }
 
 export function encounterElement() {
   const r = state.run
-  if (!r?.tactical) return ''
+  if (!r) return ''
   const m = byId.get(r.mob)
   const n = matchup(m, r.element, power(r.element))
   const label = elements[r.element] ?? 'Neutral'
-  return '<br>'+affinities(m)+'<br>Your attack · '+label+(n>0?' +'+n:n<0?' −1':'')
+  return '<br>'+affinities(m)+'<br>Your attack &middot; '+label+(n?(n>0?' +':' ')+percent(n)+'%':'')
 }

@@ -7,6 +7,7 @@ import { routeMenu } from '../dist/ui/menus.js'
 import { fresh, checkSave } from '../dist/saves/schema.js'
 import { extras, recipes } from '../dist/data/items.js'
 import { equip, forgeExtra, rebuild, weapon } from '../dist/inventory/equipment.js'
+import { dungeons } from '../dist/data/dungeons.js'
 import { threat } from '../dist/combat/monsters.js'
 import { heroHit } from '../dist/characters/skills.js'
 import { damage } from '../dist/combat/damage.js'
@@ -31,7 +32,7 @@ function prepare(area,tactical=false){
   state.run=null
   state.player=fresh()
   rebuild()
-  state.player.clears=[0,1,2,3,4]
+  state.player.clears=[0,1,2,3,4,5]
   state.player.hero=3
   begin(area,tactical)
   const r=state.run
@@ -57,8 +58,8 @@ for(const area of [3,4])for(const tactical of [false,true]){
     pathChoice(path)
     assert.equal(r.room,3)
     assert.equal(r.hp,path?3:tactical?5:7)
-    assert.equal(r.max,Math.ceil((area===3?26:34)*[1,1.25,2][path]))
-    assert.equal(threat(r.max),area+path)
+    assert.equal(r.max,Math.ceil(dungeons[area].hp[2]*[1,1.25,2][path]))
+    assert.equal(threat(r.max),dungeons[area].attack+path)
     assert.equal(checkSave(JSON.parse(state.lastRaw)).run.apex,path===2?true:undefined)
     if(path!==2)assert.throws(()=>checkSave({...state.player,run:{...r,apex:true,room:2}}))
     r.life=r.left=0
@@ -68,11 +69,19 @@ for(const area of [3,4])for(const tactical of [false,true]){
     assert.equal(r.xp,20+area*6+(path?10:0))
   }
 }
+for(const area of [5,6]){
+  const r=prepare(area)
+  const d=dungeons[area]
+  assert.ok(element('body').innerHTML.includes('Drain capped at '+d.apexDrain+'%'))
+  pathChoice(2)
+  assert.equal(r.max,d.hp[2]*2)
+  assert.equal(threat(r.max),d.attack+d.apexAttack)
+}
 const r=prepare(4)
 pathChoice(2)
-r.life=27
+r.life=Math.floor(.4*r.max)
 assert.equal(heroHit(0),3*damage())
-r.life=28
+r.life++
 assert.equal(heroHit(0),damage())
 r.success=2
 r.left=0

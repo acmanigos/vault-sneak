@@ -1,3 +1,28 @@
+# Phase 5.1 combat balance
+
+The Forest retains its base stats. Later rooms have fixed health and counter values in dist/data/dungeons.js. Equipment never raises enemy stats. The expansion Apex routes apply a 5% drain cap and heavier counters, shown before committing. Regular bosses keep full drain. Stealth, rewards and drop tables are unchanged.
+
+## Tempest Spire clear rates
+
+30 deterministic trials per class, five classes, 150 attempts per cell. Each run fights all three rooms and takes campfires unless testing Apex. No manual blocks, potions, stealing or hunt variants. Results describe these loadouts, not live player outcomes.
+
+| Level 11 loadout | Classic | Tactical |
+| --- | ---: | ---: |
+| Phase 5.0 three crafts, Neutral | 100% | 98.7% |
+| Phase 5.1 three crafts, Neutral | 0.7% | 20.7% |
+| Eight crafted items, Neutral | 52.7% | 74.7% |
+| Same eight with Frost weapon and armor, Neutral | 52.7% | 77.3% |
+| Identical Frost gear, Frost selected | 81.3% | 91.3% |
+| Eight with Storm weapon and armor, Storm selected | 12.7% | 48.7% |
+| Apex, named gear and +6 weapon, Neutral | 75.3% | 81.3% |
+| Apex, named gear and +6 weapon, matched | 98.0% | 95.3% |
+
+Run `node tools/balance.mjs 30` for the three crafts (Glass saber, Solar mail, Void sigil). Add `--mixed` to fill the other slots with the first five extras. Add `--prepared` for boss-weak runes on the first two worn items with Neutral selected, `--match` to activate that element, or `--resist` to equip and select the resisted element. Only the prepared and matched pair isolates attack selection. Use `--full --upgrade=6 --apex --expansion` for the last two bosses, optionally adding `--match`.
+
+The deliberately incomplete three-item kit struggles in the expansion, particularly in Classic. Test early progression with `--early` (assumed gear at first-clear levels), `--bare` for no gear, and `--mixed` for a filled backpack loadout. These simulations assume access to recipes and shards. Check actual acquisition pacing during playtesting.
+
+## Historical tuning
+
 # Phase 3 encounter balance
 
 The ten variants expand each dungeon from three regular foes to five. Each regular foe has a 20% chance to appear in room one. Room two excludes the previous foe. Room three still uses the original boss. All new foes use the standard room HP curve and existing sprite sheets with a separate tint. Classic retains its three-action cycle. Tactical uses individual patterns visible in the monster journal.

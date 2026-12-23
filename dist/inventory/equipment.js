@@ -1,3 +1,4 @@
+import { build } from '../data/elements.js'
 import { dismantle, salvagePlan } from './salvage.js'
 import { addBonuses } from './reforge.js'
 import { economy, upgradeOffer } from '../data/progression.js'
@@ -66,10 +67,11 @@ function sets(wear=state.player.wear){
   return {totals,parts}
 }
 function stats(){
-  const buffs=sets().totals;
+  const buffs=sets().totals
+  const bonus=build(state.player.wear,gear,state.player.runes).totals
   const hero=statRow(passiveStats(currentHero(),tree().lv))
   const base=[1+Math.floor((rank()-1)/2),6+state.player.level+Math.floor(rank()/2),0,0,0,0,0]
-  const result=base.map((v,i)=>v+hero[i]+buffs[i]+state.player.wear.reduce((n,j)=>
+  const result=base.map((v,i)=>v+hero[i]+buffs[i]+bonus[i]+state.player.wear.reduce((n,j)=>
     n+(j<0?0:weapon(j)[5+i]||0),0))
   result[5]=Math.min(80,result[5]);
   result[6]=Math.min(50,result[6]);
