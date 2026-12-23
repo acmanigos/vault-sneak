@@ -83,7 +83,9 @@ function refreshPack(id){
   pack.innerHTML=packTiles(spares())
   pack.scrollTop=scroll
   $('pickCount').textContent=selection.size+' selected'
-  $('reviewPack').disabled=!selection.size
+  const plan=salvagePlan(state.player,[...selection])
+  $('reviewPack').disabled=!plan
+  $('reviewPack').textContent=plan?'Review & dismantle / +'+plan.dust+' dust':'Review & dismantle'
   pack.querySelector?.('[data-item="'+id+'"]')?.focus({preventScroll:true})
 }
 export function selectPack(){

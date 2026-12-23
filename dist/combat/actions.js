@@ -167,7 +167,11 @@ else if(hit){
       if(bonusMaterial(state.player,r))r.masteryDrop=true
       r.left--
     }
-    state.msg+=won.join(', ')
+    if(won.length){
+      const counts=new Map()
+      for(const name of won)counts.set(name,(counts.get(name)??0)+1)
+      state.msg+=Array.from(counts,([name,n])=>name+(n>1?' x'+n:'')).join(', ')+'. '
+    }
   }
   const revive=power('revive')
   if(state.run.hp<=0&&!state.run.reborn&&revive){

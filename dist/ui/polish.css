@@ -1,0 +1,129 @@
+/* Hideout and encounter surfaces */
+body{background:radial-gradient(ellipse at 50% 0,#352852 0,transparent 68%),#100e1e}
+main{padding:clamp(12px,2vh,28px) 0}
+header{margin-bottom:16px}
+h1 img{width:246px;max-width:100%;display:block;image-rendering:pixelated}
+#bar button,.jump{font-size:14px;padding:10px 12px}
+#bar strong{font:700 16px monospace}
+#grid{grid-template-columns:minmax(0,1.61fr) minmax(380px,1fr);gap:16px}
+article,aside,dialog{border-color:#5b4e78;box-shadow:inset 0 2px #ffffff0a,0 5px #0a0814,0 12px 32px #06041355}
+article #top{background:linear-gradient(112deg,#32264e,#231e39);padding:12px 18px}
+#top label,#panel label{color:#c5afff;font-weight:700;letter-spacing:1.5px;margin:0}
+.location h2{font-size:21px}
+.safe{font:bold 13px monospace;color:#97efd4}
+.safe:before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;background:#79e6c2;box-shadow:0 0 9px #74ffbf77}
+article>canvas{border-block:2px solid #100c1d}
+#play .launch{margin:0 0 18px}
+.launch button{min-height:46px;padding:11px 6px;font-size:16px}
+.launch .cta{flex:1.75;background:linear-gradient(#ffd880,#ffb24b);border-color:#fff0ab}
+.hudIcon{vertical-align:-3px;display:inline-block;width:17px;height:17px;margin-right:8px}
+.heroInfo b{font-size:19px}
+.heroInfo .row{flex-wrap:wrap}
+.heroInfo button{padding:10px 12px}
+.heroInfo+.line{margin-top:12px;padding-top:10px}
+.loadout{margin-top:9px;font-size:14px;color:#cfbfeb}
+summary{cursor:pointer}
+progress{display:block;height:10px;margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:12px;border:1px solid #39314c;padding:9px 0}
+.stats div{min-width:0}
+.stats div+div{border-left:1px solid #332b46}
+.stats b{color:#fff1ca;font-size:18px}
+.stats small{font-size:12px}
+.autoSkills{padding:8px 12px;margin-top:10px}
+.autoSkills p{margin:0}
+#msg{border-left:3px solid #f6be66;background:#2a2332;padding:8px 11px;border-radius:4px;line-height:1.45}
+#panel nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#121020;padding:4px;border-radius:8px;margin-bottom:16px}
+#panel nav button{background:none;border:1px solid transparent;box-shadow:none;font-size:14px;color:#d2c9e6}
+#panel nav .sel{color:#ffe1a1;border-color:#9072c9;background:#493764;box-shadow:inset 0 -3px #ffcb75}
+#panel nav .hudIcon{margin-right:5px;width:15px;height:15px}
+.tile.blank svg{opacity:.8}
+.kit .tile{min-height:68px}
+.tile.blank{background:linear-gradient(#211d32,#171427)}
+.tile:hover:enabled{border-color:#b7a0ed}
+.pack,.packReview,dialog{scrollbar-width:thin;scrollbar-color:#846ba9 #191526}
+.pickMode,.packTools button,select{min-height:36px}
+.pickMode:enabled{background:#20423f}
+#panel .hint,#play .hint{font-size:13px;color:#d3cae6}
+.jump{display:none}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #8effdb;outline-offset:2px}
+button:active:enabled{transform:translateY(2px);box-shadow:none}
+dialog>div.row:first-child{position:sticky;top:-21px;z-index:3;padding:12px 0;margin:-12px 0 12px;background:#1c192c;border-bottom:1px solid #514567}
+dialog>div.row:first-child h2{flex:1;min-width:0;overflow-wrap:anywhere}
+dialog::backdrop{background:#08051cce;backdrop-filter:blur(3px)}
+.roomTrack{display:flex;gap:5px}
+.roomTrack i{width:22px;height:7px;background:#51466a}
+.roomTrack .here{background:#ffd076}
+.roomTrack .done{background:#88e8c1}
+.vitals{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.health div{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:3px}
+.health span{font:13px monospace;color:#a9f3da}
+.health progress{accent-color:#7bdfbd}
+.foe span{color:#ffacb6}
+.foe progress{accent-color:#ff7f96}
+.intent{text-align:center;color:#ffda95;font:600 14px monospace;margin-top:5px}
+.haulList .row{gap:8px}
+.haulList .row+.row{margin-top:6px;padding-top:6px}
+.haulList small{margin-left:auto}
+@media(max-width:900px){
+  #grid{grid-template-columns:minmax(0,1fr)}
+  .jump{display:block;text-decoration:none;color:#d4c3ff;border:1px solid #68578d;background:#31294a;border-radius:6px;text-align:center;font:bold 14px monospace}
+  .backTop{margin-top:16px}
+  #panel,#top{scroll-margin-top:8px}
+  .safe{display:none}
+}
+@media(max-width:540px){
+  main{width:96%}
+  header{display:grid;grid-template-columns:1fr 1.25fr 40px;gap:10px 7px;padding:0 6px;margin-bottom:12px}
+  h1{grid-area:1/1/2/4;min-width:0}
+  h1 img{width:min(190px,59%)}
+  #bar{display:contents}
+  #bar button{min-height:38px}
+  #bar strong{grid-area:1/1/2/4;margin:0;justify-self:end;text-align:right;font-size:14px;max-width:40%;overflow-wrap:anywhere}
+  article #top,#play,#panel{padding:12px}
+  .location h2{font-size:18px}
+  .location label{font-size:11px}
+  .heroInfo .grow{flex-basis:100%}
+  .heroInfo button{flex:1;min-height:40px}
+  .launch button{font-size:14px}
+  .launch .cta{flex:1.45}
+  .stats small{font-size:10px}
+  .stats b{font-size:16px}
+  .vitals{gap:10px}
+  .health div{align-content:start;flex:1}
+  .health{display:flex;flex-direction:column}
+  .health b{font-size:14px}
+  #panel nav .hudIcon{display:block;margin:0 auto 5px;width:18px;height:18px}
+  #panel nav button{padding:8px 2px}
+  dialog>div.row:first-child{top:-15px}
+  dialog .row .grow{min-width:105px}
+  .roomTrack i{width:12px}
+  .kit .tile{min-height:60px}
+}
+@media(max-width:375px){
+  .stats{grid-template-columns:repeat(4,1fr);row-gap:9px}
+  .stats small{font-size:12px}
+  .launch .hudIcon{display:none}
+  .autoSkills .row{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  button:hover:enabled,button:active:enabled{transform:none}
+  .reveal{animation:none}
+}
+.destinations{display:grid;gap:8px;margin:14px 0}
+.destination{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:11px 12px;background:#171429;border:1px solid #49415f;border-left:3px solid #685e85;border-radius:6px}
+.destination.current{background:linear-gradient(110deg,#392d43,#221e34);border-left-color:#ffcb77}
+.destination.current label{color:#ffcf86}
+.destination.visited{border-left-color:#85e0c3}
+.destination.visited label{color:#85e0c3}
+.destination label{font-size:11px;margin-bottom:3px;letter-spacing:1px}
+.destination b{font-size:16px}
+.destination.locked b{color:#cbc4de}
+.destination p{margin:3px 0 0;font-size:13px}
+.destination button{min-width:84px}
+.routeTips{font-size:14px;color:#d4c3ff;padding:5px 0}
+@media(max-width:430px){
+  .destination{padding:9px}
+  .destination button{min-width:68px;font-size:13px;padding:11px 7px}
+  .destination b{font-size:14px}
+  .packRemove{font-size:13px;padding:12px 4px}
+}

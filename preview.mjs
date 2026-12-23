@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
-const types = {'.html':'text/html','.js':'text/javascript','.png':'image/png','.css':'text/css'}
+const types = {'.svg':'image/svg+xml','.html':'text/html','.js':'text/javascript','.png':'image/png','.css':'text/css'}
 createServer(async (req,res) => {
   try {
     const file = req.url.split('?')[0].replace(/^\/$/, '/index.html')
