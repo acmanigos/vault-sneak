@@ -16,7 +16,7 @@ import {dispatch} from '../dist/ui/events.js'
 import {damage} from '../dist/combat/damage.js'
 import {sigil,huntBadges,huntLabel} from '../dist/ui/hunting.js'
 
-assert.equal(new Set(monsters.map(m=>sigil(signatures.get(m.id)))).size,30)
+assert.equal(new Set(monsters.map(m=>sigil(signatures.get(m.id)))).size,monsters.length)
 for(const m of monsters){
   const item=signatures.get(m.id)
   assert.equal(signatureOf(signatureRow(item)),item)

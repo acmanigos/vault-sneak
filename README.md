@@ -1,4 +1,12 @@
-# Vault Sneak / Phase 4.7
+# Vault Sneak / Phase 5.0
+
+Clear Dragon Vault to enter **Sunken Court**. Clear the Court to unlock **Tempest Spire**. Existing Dragon Vault clears count. New Game+ remains available after Dragon Vault. The expansion supports Classic, Tactical, Elite and Apex routes, hunts, mastery and signature drops.
+
+The Drowned Coil drops Pearl of Tides, a ring that increases potion healing by 2 HP. Skyfall Regent drops Stormcaller Crest, a helmet that adds 15 gold to boss kills. Extract to keep your haul. Both use the existing boss relic chances and guarantee.
+
+The 12 new animated units use the supplied Duelyst Godot pack. The source PNG sheets are unchanged and the frame rectangles were read from their matching plist files. The new scenes are drawn in dist/animations/expansion.js. Area indexes in dist/data/dungeons.js and monster IDs in dist/data/world.js are persistent save keys.
+
+## Hunting
 
 Open **Hunts** beside Bestiary in the Hideout. Enable rare encounters or accept any of four contracts. Enter a dungeon normally in Classic or Tactical. Pause hunts at home to return to standard encounters. Existing saves start with hunts off.
 

@@ -37,6 +37,10 @@ const catalog=[
   [14,'Nightfall Dirk',0,'critical'],[15,'Dancer Slippers',5,'evade'],[16,'Hollow Heart',7,'ward'],
   [31,'Duskwing Veil',3,'freeze'],[32,'Wraithstring Ring',6,'critical'],[5,'Eclipse Cloak',1,'evade'],
   [17,'Ossuary Plate',1,'ward'],[18,'Blizzard Talon',4,'freeze'],[19,'Skyfire Pendant',7,'burn'],
+  [51,'Coral Bulwark',1,'ward'],[52,'Abyssal Fang',0,'critical'],[53,'Tideglass Orb',2,'freeze'],
+  [54,'Siren Locket',7,'evade'],[55,'Wreckwalker Boots',5,'evade'],[56,'Coil of the Deep',6,'freeze'],
+  [57,'Arclight Grips',4,'burn'],[58,'Raptor Talon',0,'critical'],[59,'Galestep Boots',5,'evade'],
+  [60,'Voltaic Plate',1,'ward'],[61,'Boltveil Mask',3,'burn'],[62,'Crown of Squalls',3,'critical'],
   [33,'Sunscale Saber',0,'burn'],[34,'Jade Seal',6,'ward'],[20,'Dragonbone Crown',3,'critical']
 ]
 export const signatures=new Map(catalog.map(([id,name,slot,power])=>[id,{

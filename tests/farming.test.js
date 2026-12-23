@@ -18,7 +18,7 @@ assert.equal(shardCount({apex:true,room:3,elite:true}),3)
 for(const m of monsters){
   const p=state.player=fresh()
   rebuild()
-  p.clears=[0,1,2,3,4]
+  p.clears=[0,1,2,3,4,5,6]
   begin(m.area)
   const key=elements.indexOf(m.resist)
   Object.assign(state.run,{mob:m.id,room:m.boss?3:1,life:0,left:0})

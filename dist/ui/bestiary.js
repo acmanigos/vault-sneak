@@ -1,3 +1,4 @@
+import { dungeons } from '../data/dungeons.js'
 import { variantPanel, signaturePanel, huntBadges } from './hunting.js'
 import { areas, byId, routes, tips, monsters } from '../data/world.js'
 import { trackFor, killsFor, perks } from '../data/mastery.js'
@@ -14,7 +15,7 @@ import { animatePortraits } from '../animations/portraits.js'
 import { affinities } from './elements.js'
 import { $, show, modal } from './controls.js'
 
-const colors=['#7ce4ae','#8cd5ff','#ff9871','#c29dff','#ffd273']
+const colors=dungeons.map(d=>d.color)
 const ordinal=i=>String(i+1).padStart(2,'0')
 const known=m=>state.player.seen.includes(m.id)
 const count=m=>killsFor(state.player,m)
@@ -79,7 +80,7 @@ function lootPanel(m){
     (relic?line('Relic','relic'):'')+'</tbody></table>'+
     (relic?'<h4>'+relic.name+'</h4><p>'+(owned?'Owned · duplicate drops paused.':'Separate roll · guaranteed within '+relicRemaining(relic)+' extracted kills.')+'</p>':'')+
     signaturePanel(m)+(bonuses.gold?pair('Bonus gold','+'+bonuses.gold):'')+
-    (bonuses.bonus?pair(loot[m.area+1],'+'+bonuses.bonus):'')+
+    (bonuses.bonus?pair(loot[dungeons[m.area].material],'+'+bonuses.bonus):'')+
     '<details><summary>Materials per roll</summary>'+chances.map((c,i)=>pair(loot[i],c<.01?'&lt;0.01%':+c.toFixed(2)+'%')).join('')+
     (bonuses.material?'<p>+1 copy per 10 kill rolls.</p>':'')+'</details>'+
     '<p class="bestNote">Next kill with current gear and guarantees. Named gear replaces regular gear. Extract to keep loot.</p>'

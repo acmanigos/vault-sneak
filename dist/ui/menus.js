@@ -1,3 +1,4 @@
+import { dungeons } from '../data/dungeons.js'
 import { bossRelics, relicOf } from '../data/relics.js'
 import { economy } from '../data/progression.js'
 import { journal } from './bestiary.js'
@@ -97,8 +98,8 @@ function choose(tactical=false,selected=-1){
   const intro=tactical?elementPicker(selected)+tacticalGuide():'<p>Classic rules. Choose Tactical for status effects, class passives and boss rage.</p>'
   const rooms=areas.map((name,i)=>{
     const open=unlocked(i),cleared=state.player.clears.includes(i)
-    const difficulty=['Easy','Normal','Hard','Expert','Nightmare'][i]
-    const detail=cleared?'Cleared':open?'First clear &middot; '+loot[i+1]:'Clear '+areas[i-1]
+    const {difficulty,material,shards}=dungeons[i]
+    const detail=cleared?'Cleared':open?'First clear &middot; '+loot[material]+(shards?' + '+shards+' shards':''):'Clear '+areas[i-1]
     const preview=tactical&&open?bossPreview(i,selected):''
     const action='begin('+i+(tactical?',true'+(selected<0?'':','+selected):'')+')'
     return '<div class="destination '+(cleared?'visited':open?'current':'locked')+'">'+

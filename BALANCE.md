@@ -177,3 +177,14 @@ Each new room rolls once while hunts are enabled. The roll is separate from the 
 Elite forms have 15% more HP, Ancient forms 20% more. Corrupted monsters heal 1 HP when a damaging counter lands. Each monster has a separate signature roll. Kill 15 guarantees the drop after 14 misses. Ownership pauses rolls. A lost signature remains guaranteed on the next eligible kill until extracted. Signature gear is Mythic and excluded from bulk dismantling. Identical signature powers do not stack.
 
 The four contracts can run together and pay once per save. They count kills while enabled, including kills before a later defeat. Frost means Frost resistance. Claiming an Ancient contract grants Epoch Compass in addition to gold and the Timekeeper badge. Base probabilities are configuration values, not observed player outcomes.
+
+## Phase 5.0 / Dungeon expansion
+
+Run `node tools/balance.mjs 60 --expansion` and add `--lean` or `--apex --upgrade=4` for the other profiles. Each percentage covers 300 seeded auto-battle attempts split evenly across five classes. Both modes use neutral attunement. These measure fixed builds, not live player performance.
+
+| Area | Classic lean | Tactical lean | Classic standard | Tactical standard | Classic Apex +4 | Tactical Apex +4 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sunken Court | 85.0% | 89.0% | 100% | 99.7% | 77.0% | 82.7% |
+| Tempest Spire | 55.3% | 74.0% | 99.3% | 99.3% | 23.7% | 57.7% |
+
+The Court uses 23/28/42 HP and 4 base damage. The Spire uses 26/33/49 HP and 5 base damage. First clears add a Sun crown with 2 Frost shards or a Void heart with 3 Storm shards respectively. The final Classic rest bonus applies to both on cycle zero. Apex is optional and skips that rest. The Spire's Classic Apex route is the steepest step and merits playtesting before further tuning.

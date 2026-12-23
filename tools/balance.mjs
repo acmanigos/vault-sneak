@@ -37,14 +37,18 @@ const builds = lean ? [
   [2,[0],0,[1,1,0]],
   [3,[0,1],0,[1,1,1]],
   [5,[0,1],1,[2,1,1]],
-  [7,[3,1],1,[2,1,1]]
+  [7,[3,1],1,[2,1,1]],
+  [9,[3,4],2,[3,2,2]],
+  [10,[3,4],3,[3,3,2]]
 ] : [
   // Level, crafted gear IDs, training, equipped skill ranks
   [1,[0],0,[1,1,0]],
   [3,[0,1],1,[2,1,1]],
   [5,[3,1],2,[2,2,2]],
   [7,[3,4],3,[3,2,2]],
-  [9,[3,4,5],4,[4,3,2]]
+  [9,[3,4,5],4,[4,3,2]],
+  [10,[3,4,5],4,[4,3,2]],
+  [11,[3,4,5],5,[4,3,3]]
 ]
 // Isolate the weapon breakpoint in Shadow Abyss with all other variables fixed.
 if(process.argv.includes('--saber'))builds[3][1][0]=3
@@ -108,6 +112,7 @@ console.log('Mode | Dungeon | Turns/fight | Reached boss | Cleared | '+heroes.ma
 const percent=(count,n)=> (100*count/n).toFixed(1)+'%'
 for(const tactical of [false,true])for(const [area,name] of areas.entries()){
   if(choice>=0 && !tactical)continue
+  if(process.argv.includes('--expansion')&&area<5)continue
   if(full&&area!==4)continue
   if(apex&&area<3)continue
   if(chosen&&area!==3)continue

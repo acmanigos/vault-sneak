@@ -20,7 +20,7 @@ assert.equal(roomTrack(3,true).match(/class="done"/g).length,3)
 assert.match(health('Opponent',0,20,true),/value="0" max="20"/)
 dispatch('choose()')
 const map=()=>element('body').innerHTML
-assert.equal(map().match(/destination locked/g).length,4)
+assert.equal(map().match(/destination locked/g).length,6)
 assert.match(map(),/destination current/)
 assert.match(map(),/begin\(0\)/)
 state.player.clears.push(0)

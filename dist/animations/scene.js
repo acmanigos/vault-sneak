@@ -1,3 +1,5 @@
+import { paintExpansion } from './expansion.js'
+import { dungeons } from '../data/dungeons.js'
 import { paintTactics } from './tactics.js'
 import { byId } from '../data/world.js'
 import { paintBattle } from './battle.js'
@@ -8,9 +10,8 @@ import { state } from '../engine/state.js'
 import { pos } from '../engine/stealth.js'
 import { $ } from '../ui/controls.js'
 
-function frame(ms){
-  tickBattle(ms);
-  let t=ms/1000,age=ms-state.stamp,open=state.run&&state.run.clear;
+const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+function originalRoom(t){
   box(0,0,360,138,ink);
   for(let j=0;j<8;j++)for(let i=-1;i<13;i++){
     let x=i*30+(j%2)*15,y=j*14;
@@ -65,6 +66,14 @@ function frame(ms){
     for(let j=0;j<7;j++)box(x-6+j,55+Math.sin(t*11+j)*3+j,2*(7-j),12,['#e54c25','#ff7326','#ff9321','#ffb71d','#ffdd64','#ffffbb','#ffffbb'][j]);
     for(let i=0;i<6;i++)box(x+Math.sin(i*6.8+t*3)*6,56-(t*15+i*5)%30,1,2,'#ffb334')
   }
+}
+
+function frame(ms){
+  tickBattle(ms);
+  let t=ms/1000,age=ms-state.stamp,open=state.run&&state.run.clear;
+  const area=state.run&&dungeons[state.player.area]
+  if(area?.scene)paintExpansion(area.scene,still?0:t)
+  else originalRoom(t)
   if(!state.run){
     for(let x of [7,268]){
       box(x,9,85,96,'#1b1225');
@@ -98,7 +107,7 @@ function frame(ms){
     glow(153,71,73,'#8b63ec99');
     actor(classes[state.player.hero][1],155,false,ms,'idle')
   }else{
-    box(0,0,360,138,['#00ff8814','#45ceff22','#ff442222','#a54bff26','#fdac2826'][state.player.area]);
+    if(area.tint)box(0,0,360,138,area.tint);
     if(state.duel){
       paintBattle(ms);
       paintTactics(ms-state.duel.start,state.duel)

@@ -30,7 +30,7 @@ assert.equal(state.player.mastery,undefined)
 const p=state.player
 p.mastery={}
 p.seen=routes.flat()
-p.kills=3000
+p.kills=p.seen.length*100
 for(const id of p.seen)p.mastery[id]={kills:100}
 const snapshot=structuredClone(p)
 for(const id of p.seen){

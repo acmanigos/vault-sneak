@@ -14,7 +14,7 @@ import {move} from '../dist/combat/actions.js'
 
 function reset(){
   state.player=fresh()
-  state.player.clears=[0,1,2,3,4]
+  state.player.clears=[0,1,2,3,4,5,6]
   rebuild()
 }
 function encounter(item,roll,path=0,kill=true,tactical=false){

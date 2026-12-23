@@ -33,7 +33,7 @@ function render(){
   $('settingsBtn').textContent='Settings · '+state.active;
   save();
   $('gold').textContent='● '+state.player.gold+' gold';
-  $('score').textContent='Best haul '+state.player.best+'  ·  '+state.player.kills+' kills · '+state.player.seen.length+'/'+monsterCount+' foes seen · '+state.player.clears.length+'/5 dungeons cleared';
+  $('score').textContent='Best haul '+state.player.best+'  ·  '+state.player.kills+' kills · '+state.player.seen.length+'/'+monsterCount+' foes seen · '+state.player.clears.length+'/'+areas.length+' dungeons cleared';
   let st=stats(),homeView=!state.run;
   const r=state.run
   if(homeView){
