@@ -14,7 +14,7 @@ import { stats, weapon } from '../inventory/equipment.js'
 import { skillOdds } from '../inventory/loot.js'
 import { save } from '../saves/storage.js'
 import { $, button, row } from './controls.js'
-import { bindGrid, bonus, gridPanel, styled } from './gear.js'
+import { clearSelection, bindGrid, bonus, gridPanel, styled } from './gear.js'
 import { abilities, heroBar, progress, skillHint, workshop } from './menus.js'
 
 function switchTab(i){
@@ -26,6 +26,7 @@ function switchTab(i){
   if(innerWidth<901)$('panel').scrollIntoView()
 }
 function render(){
+  if(state.run||state.tab)clearSelection()
   $('settingsBtn').textContent='Settings · '+state.active;
   save();
   $('gold').textContent='● '+state.player.gold+' gold';

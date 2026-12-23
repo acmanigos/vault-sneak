@@ -6,9 +6,11 @@ import { monsters, areas } from '../data/world.js'
 import { elements } from '../data/elements.js'
 import { colors, families, gear, labels, legends, loot, rarity, recipes, slots } from '../data/items.js'
 import { state } from '../engine/state.js'
-import { equip, sets, weapon } from '../inventory/equipment.js'
+import { equip, sets, weapon, rebuild } from '../inventory/equipment.js'
 import { named } from '../inventory/loot.js'
-import { $, button, row, show } from './controls.js'
+import { bulkEligible, dismantle, salvagePlan } from '../inventory/salvage.js'
+import { render } from './presentation.js'
+import { $, button, row, show, modal } from './controls.js'
 
 function styled(a){
   return '<span style="color:'+colors[a[2]]+'">'+a[0].replaceAll('&','&amp;').replaceAll('<','&lt;')+'</span>'
@@ -66,18 +68,94 @@ function glyph(i){
 function slotDetail(i){
   show(slots[i],'<div class=reveal><div class=gold>'+glyph(i)+'</div><p>Empty slot</p></div><p>Find '+slots[i].toLowerCase()+' gear in chests or craft equipment in the forge.</p>'+state.player.owned.filter(j=>gear[j][1]===i).map(j=>row(styled(weapon(j)),bonus(weapon(j)),button('Compare','inspectGear('+j+')'))).join(''))
 }
+// Selection lives only in the current backpack view, never in a save.
+let selection=null,review=null,starting=false
+export function clearSelection(){
+  selection=review=null
+  starting=false
+}
+function spares(){
+  const p=state.player
+  return p.owned.filter(id=>!p.wear.includes(id)&&(state.filterSlot<0||gear[id][1]===state.filterSlot)).reverse()
+}
+function refreshPack(id){
+  const pack=$('pack'),scroll=pack.scrollTop
+  pack.innerHTML=packTiles(spares())
+  pack.scrollTop=scroll
+  $('pickCount').textContent=selection.size+' selected'
+  $('reviewPack').disabled=!selection.size
+  pack.querySelector?.('[data-item="'+id+'"]')?.focus({preventScroll:true})
+}
+export function selectPack(){
+  if(state.run||state.tab)return
+  if(selection){clearSelection();render();return}
+  starting=true
+  render()
+}
+export function pickGear(id){
+  if(!selection||state.run||state.tab)return
+  review=null
+  const allowed=spares().filter(i=>bulkEligible(state.player,i))
+  if(id===-1)selection=new Set(allowed)
+  else if(id===-2)selection.clear()
+  else if(allowed.includes(id)){
+    if(selection.has(id))selection.delete(id)
+    else selection.add(id)
+  }
+  refreshPack(id)
+}
+export function reviewPack(){
+  if(!selection||state.run||state.tab)return
+  const ids=[...selection],plan=salvagePlan(state.player,ids)
+  if(!plan)return
+  review={player:state.player,ids,items:ids.map(id=>gear[id])}
+  const gains=plan.materials.map((n,i)=>n?n+' '+loot[i]:'').filter(Boolean)
+  const count=ids.length+' item'+(ids.length===1?'':'s')
+  show('Dismantle '+count+'?', '<p>This permanently removes the selected gear.</p>'+
+    '<div class="packReview">'+ids.map(id=>'<div>'+styled(gear[id])+'</div>').join('')+'</div>'+
+    '<div class=line><label>YOU RECEIVE</label><p>'+gains.join(' + ')+'</p><b class=gold>+'+plan.dust+' forge dust</b></div>'+
+    '<div class=actions>'+button('Back','closeDialog()')+button('Dismantle '+count,'confirmPack()','danger')+'</div>')
+}
+export function confirmPack(){
+  if(!review||!modal.open||state.run||state.tab||state.player!==review.player)return
+  const {ids,items}=review
+  const visible=new Set(spares())
+  if(ids.some((id,i)=>!visible.has(id)||gear[id]!==items[i]))return
+  const result=dismantle(state.player,ids)
+  if(!result)return
+  clearSelection()
+  rebuild()
+  modal.close()
+  state.msg='Dismantled '+ids.length+'. Recovered '+ids.length+' material'+(ids.length===1?'':'s')+' and '+result.dust+' forge dust.'
+  render()
+}
+function packTiles(spare){
+  return spare.map(j=>tile(j,gear[j][1],false)).join('')+'<div class=emptyCell></div>'.repeat(Math.max(0,12-spare.length))
+}
 function tile(id,i,worn){
   let empty=id<0,a=empty?null:weapon(id),name=empty?'Empty '+slots[i]:a[0],kind=empty?'':families[a[2]]+' · '+(id<recipes||a[4]?'Crafted':rarity[a[2]]),hint=empty?name:slots[i]+' · '+name+' — '+kind+' — '+bonus(a);
-  return '<button class="tile '+(empty?'blank':named(a)>=0||relicOf(a)?'named':'')+'" style="--item:'+(empty?'#847999':colors[a[2]])+'" aria-label="'+hint+'" title="'+hint+'" data-slot="'+i+'" data-item="'+id+'" draggable="false" data-action="'+(empty?'slotDetail('+i+')':'inspectGear('+id+')')+'">'+glyph(i)+(worn?'<span>'+slots[i]+'</span>':'')+(!empty&&state.player.upgrades[id]?'<sup>+'+state.player.upgrades[id]+'</sup>':'')+'</button>'
+  const picking=selection&&!worn,locked=picking&&!bulkEligible(state.player,id)
+  const attrs=picking?(locked?' disabled':' aria-pressed="'+selection.has(id)+'"'):''
+  const action=picking?'pickGear('+id+')':empty?'slotDetail('+i+')':'inspectGear('+id+')'
+  return '<button'+attrs+' class="tile '+(empty?'blank':named(a)>=0||relicOf(a)?'named':'')+'" style="--item:'+(empty?'#847999':colors[a[2]])+'" aria-label="'+hint+'" title="'+hint+'" data-slot="'+i+'" data-item="'+id+'" draggable="false" data-action="'+action+'">'+glyph(i)+(worn?'<span>'+slots[i]+'</span>':'')+(!empty&&state.player.upgrades[id]?'<sup>+'+state.player.upgrades[id]+'</sup>':'')+'</button>'
 }
 function gridPanel(){
-  const spare=state.player.owned.filter(j=>!state.player.wear.includes(j)&&(state.filterSlot<0||gear[j][1]===state.filterSlot)).reverse(),activeSets=sets().parts;
-  let list=spare.map(j=>tile(j,gear[j][1],false)).join('')+'<div class=emptyCell></div>'.repeat(Math.max(0,12-spare.length));
+  // Any unrelated render (equip, slot switch, filter) ends selection.
+  const begin=starting
+  clearSelection()
+  if(begin)selection=new Set()
+  const spare=spares(),activeSets=sets().parts,list=packTiles(spare)
+  const select=button(selection?'Cancel':'Select','selectPack()','pickMode',!selection&&!spare.length)
+  const controls=selection?'<div class=packTools>'+button('Select all','pickGear(-1)')+button('Clear','pickGear(-2)')+
+    '<span id=pickCount aria-live=polite>'+selection.size+' selected</span></div>':''
+  const hint=selection?'<button class="danger packRemove" id=reviewPack data-action="reviewPack()" disabled>Review &amp; dismantle</button>'+
+    '<p class=hint>Select gear to dismantle. Dimmed items are protected. Filters reset selection.</p>':
+    '<p class=hint>'+(spare.length?'Drag to a matching slot or tap an item to compare.':state.filterSlot>=0?'No spare gear of this type.':'Forge equipment or extract gear from a dungeon.')+'</p>'
   const collected=bossRelics.filter(item=>state.player.hunts?.[item.boss]?.collected).length
-  return '<div class=row><label>EQUIPMENT</label>'+button('Collection · '+(state.player.book.length+collected)+'/'+(legends.length+bossRelics.length),'legendBook()','bookBtn')+'<small>'+state.player.wear.filter(j=>j>=0).length+' / 8</small></div><div class=kit>'+state.player.wear.map((j,i)=>tile(j,i,true)).join('')+'</div><p class=setnote>'+(activeSets.length?activeSets.join('<br>'):'Same set · 2 pieces +2 HP · 4 pieces +1 ATK')+'</p><div class="line row"><label>BACKPACK · '+spare.length+'</label><select aria-label="Filter gear" data-filter>'+['All gear',...slots].map((s,i)=>'<option value="'+(i-1)+'" '+(state.filterSlot===i-1?'selected':'')+'>'+s+'</option>').join('')+'</select></div><div class=pack id=pack>'+list+'</div><p class=hint>'+(spare.length?'Drag to a matching slot or tap an item to compare.':state.filterSlot>=0?'No spare gear of this type.':'Forge equipment or extract gear from a dungeon.')+'</p><div class=line>'+row('Training '+state.player.level+'/5','+1 permanent HP',button(30*(state.player.level+1)+' gold','trade(-1)','',state.player.level>=5||state.player.gold<30*(state.player.level+1)))+'</div>'
+  return '<div class=row><label>EQUIPMENT</label>'+button('Collection · '+(state.player.book.length+collected)+'/'+(legends.length+bossRelics.length),'legendBook()','bookBtn')+'<small>'+state.player.wear.filter(j=>j>=0).length+' / 8</small></div><div class=kit>'+state.player.wear.map((j,i)=>tile(j,i,true)).join('')+'</div><p class=setnote>'+(activeSets.length?activeSets.join('<br>'):'Same set · 2 pieces +2 HP · 4 pieces +1 ATK')+'</p><div class="line row"><label>BACKPACK · '+spare.length+'</label>'+select+'<select aria-label="Filter gear" data-filter>'+['All gear',...slots].map((s,i)=>'<option value="'+(i-1)+'" '+(state.filterSlot===i-1?'selected':'')+'>'+s+'</option>').join('')+'</select></div>'+controls+'<div class=pack id=pack>'+list+'</div>'+hint+'<div class=line>'+row('Training '+state.player.level+'/5','+1 permanent HP',button(30*(state.player.level+1)+' gold','trade(-1)','',state.player.level>=5||state.player.gold<30*(state.player.level+1)))+'</div>'
 }
 function bindGrid(){
-  if(state.run||state.tab)return;
+  if(state.run||state.tab||selection)return;
   let pack=$('pack');
   if(!pack||!pack.querySelectorAll)return;
   for(const el of $('panel').querySelectorAll('.tile')){

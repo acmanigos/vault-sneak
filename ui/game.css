@@ -238,3 +238,15 @@ dialog{padding:15px}
   .patterns b{font-size:12px}
   .blueprint{padding:10px}
 }
+
+/* Backpack multi-select */
+.row:has(.pickMode){flex-wrap:wrap}
+.pickMode,.packTools button{padding:7px 10px;font:600 12px monospace}
+.pickMode{margin-left:auto;color:#92f8d2;border-color:#498777}
+.packTools{display:flex;align-items:center;gap:7px;margin-top:10px}
+.packTools span{margin-left:auto;color:#92f8d2;font:600 12px monospace}
+.pack .tile[aria-pressed=true]{border-color:#90ffdc;box-shadow:inset 0 0 0 2px #90ffdc;background:#17463e}
+.pack .tile[aria-pressed=true]::after{content:'\2713';position:absolute;right:0;top:0;color:#0d2822;background:#90ffdc;font:bold 14px/17px monospace;width:17px;border-radius:0 4px 0 4px}
+.pack .tile:disabled{opacity:.37;filter:grayscale(.65)}
+.packRemove{width:100%;margin:10px 0 5px}
+.packReview{max-height:28svh;overflow:auto;padding:8px 12px;background:#151324;border:1px solid #443857;border-radius:6px;line-height:1.65}
