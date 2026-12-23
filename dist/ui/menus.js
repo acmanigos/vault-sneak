@@ -105,7 +105,7 @@ function choose(tactical=false,selected=-1){
       '<div><label>0'+(i+1)+' / '+difficulty.toUpperCase()+'</label><b>'+name+'</b><p>'+detail+preview+'</p></div>'+
       button(open?'Enter':'Locked',action,open&&!cleared?'cta':'',!open)+'</div>'
   }).join('')
-  show('Dungeon map',toggle+intro+'<div class=destinations>'+rooms+'</div>'+
+  show('Dungeon map',toggle+(state.player.hunting?.enabled?'<p class=gold>Hunts active / Rare encounters enabled</p>':'')+intro+'<div class=destinations>'+rooms+'</div>'+
     '<details class=routeTips><summary>Routes and boss rewards</summary><p>Rest at a campfire or risk an elite fight for rare gear. Boss chests always contain equipment. Defeat the boss for a bonus relic chance. See Gear &rarr; Collection.</p></details>')
 }
 

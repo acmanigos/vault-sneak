@@ -1,4 +1,8 @@
-# Vault Sneak · Phase 4.4
+# Vault Sneak / Phase 4.7
+
+Open **Hunts** beside Bestiary in the Hideout. Enable rare encounters or accept any of four contracts. Enter a dungeon normally in Classic or Tactical. Pause hunts at home to return to standard encounters. Existing saves start with hunts off.
+
+Open **Bestiary > Variants** on a sighted monster to check its five forms, hunt kills, signature item and odds. Kill progress survives defeat. Extract to keep equipment, gold and bonus materials. Return to Hunts to claim completed contracts and collect badges.
 
 Open **Bestiary** at the Hideout or under Base. Pick a dungeon and a portrait. Sightings retain the old journal's skill and elemental details. Your first kill reveals the full-color portrait. Loot estimates the next kill using your equipment and chest guarantees. Mastery shows the next reward, completed tiers and cosmetic badge.
 

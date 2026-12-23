@@ -1,3 +1,4 @@
+import { variants } from '../data/hunting.js'
 import { units } from './sheets.js'
 import { byId } from '../data/world.js'
 
@@ -35,8 +36,9 @@ export function animatePortraits(root){
     const m=byId.get(+canvas.dataset.foe)
     const ctx=canvas.getContext('2d')
     ctx.imageSmoothingEnabled=false
+    const hue=(m.hue??0)+(variants[canvas.dataset.variant]?.hue??0)
     if(canvas.dataset.mask==='1')ctx.filter='brightness(0)'
-    else if(m.hue)ctx.filter='hue-rotate('+m.hue+'deg) saturate(1.45) brightness(1.12)'
+    else if(hue)ctx.filter='hue-rotate('+hue+'deg) saturate(1.45) brightness(1.12)'
     return {canvas,m,ctx,unit:units[m.sprite]}
   })
   let previous=-1

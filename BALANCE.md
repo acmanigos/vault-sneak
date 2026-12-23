@@ -161,3 +161,19 @@ Only the final Classic campfire in the last two dungeons heals 4 HP in cycle zer
 The benchmark reports mean rounds across fights started, including losses. Use `--upgrade=0` through `--upgrade=10` for the equipped weapon or `--mastery=50` to give each monster in the tested dungeon 50 kills. These isolate combat effects and skip acquisition costs. Mastery starts with no fractional carry.
 
 In `node tools/farming.mjs 120`, lowering Blacksmith I from 75 to 50 gold took the number reaching +3 by run three from 17 to 101. All 120 reached it by run four and found Heartwood Knot by the fourth extracted kill. Existing facilities retain their levels. Later costs, shards, reforge prices, mastery thresholds and relic rates stay unchanged. Check late-game upgrade costs and class gaps with mixed loadouts before further tuning.
+
+## Phase 4.7 / Optional hunts
+
+Each new room rolls once while hunts are enabled. The roll is separate from the path choice, boss relics and mastery. After 30 encounters without a Shiny, the next encounter is Shiny. Pausing freezes the counter. Elite and Apex routes keep their own modifiers.
+
+| Form | Base frequency | Signature chance | Extra rewards on defeat |
+| --- | ---: | ---: | --- |
+| Normal | 80% | 8% | Standard |
+| Elite | 12% | 12% | 8 gold and guaranteed gear on clear |
+| Shiny | 5% | 25% | 20 gold and one dungeon material |
+| Corrupted | 2% | 35% | 24 gold |
+| Ancient | 1% | 100% | 40 gold and one dungeon material |
+
+Elite forms have 15% more HP, Ancient forms 20% more. Corrupted monsters heal 1 HP when a damaging counter lands. Each monster has a separate signature roll. Kill 15 guarantees the drop after 14 misses. Ownership pauses rolls. A lost signature remains guaranteed on the next eligible kill until extracted. Signature gear is Mythic and excluded from bulk dismantling. Identical signature powers do not stack.
+
+The four contracts can run together and pay once per save. They count kills while enabled, including kills before a later defeat. Frost means Frost resistance. Claiming an Ancient contract grants Epoch Compass in addition to gold and the Timekeeper badge. Base probabilities are configuration values, not observed player outcomes.

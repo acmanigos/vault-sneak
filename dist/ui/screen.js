@@ -1,3 +1,5 @@
+import { huntLabel } from './hunting.js'
+import { variants, variantLabel } from '../data/hunting.js'
 import { icon, inventoryTabs, health, roomTrack, haulList } from './hud.js'
 import { forgePanel, stashPanel } from './workshop.js'
 import { elements } from '../data/elements.js'
@@ -38,12 +40,14 @@ function render(){
     $('top').innerHTML='<div class="row location"><div><label>HOME BASE</label><h2>Thief&rsquo;s Hideout</h2></div>'+
       '<span class=safe>Loot secured</span><a class=jump href="#panel">Inventory &darr;</a></div>'
   }else{
-    const name=(r.apex?'Apex ':r.elite?'Elite ':'')+enemies[r.mob]+(r.room===3?' &middot; Boss':'')
+    const name=variantLabel(r)+enemies[r.mob]+(r.room===3?' &middot; Boss':'')
+    const v=variants[r.variant]
     const next=r.clear?'Cleared':!r.tactical&&r.life<=masteredHit(state.player,r,damage())?'Finishing strike':
       (r.freeze?'Frozen':r.guard?'Guarded':intent())+' &middot; Counter -'+counter()+' HP'
     $('top').innerHTML='<div class=row><label>'+areas[state.player.area].toUpperCase()+' / ROOM '+r.room+' OF 3</label>'+
       roomTrack(r.room,r.clear)+'</div><div class=vitals>'+health(classes[state.player.hero][0],r.hp,st[1])+
-      health(name,r.life,r.max,true)+'</div><p class=intent>'+traits[r.mob]+' &middot; '+next+'</p>'
+      health(name,r.life,r.max,true)+'</div><p class=intent>'+traits[r.mob]+' &middot; '+next+'</p>'+
+      (r.variant&&!r.clear?'<p class="variantBanner" style="color:'+v.color+'">'+v.detail+' &middot; +'+v.gold+' gold</p>':'')
   }
   let summary='<div class=stats>'+st.map((v,i)=>'<div><b>'+v+'</b><small>'+labels[i]+'</small></div>').join('')+'</div>';
   let actions='',panel='';
@@ -55,7 +59,7 @@ function render(){
     const worn=state.player.wear.filter(j=>j>=0).map(j=>weapon(j)[0])
     const loadout=worn.length?'<details class=loadout><summary>Equipped gear ('+worn.length+'/8)</summary><p>'+worn.join(' &middot; ')+'</p></details>':''
     actions='<div class="actions launch">'+button(icon('door')+'Enter dungeon','choose()','cta')+
-      button(icon('book')+'Bestiary','journal()')+'</div>'+
+      button(icon('book')+'Bestiary','journal()')+button(huntLabel(),'huntBoard()','huntLink')+'</div>'+
       '<div class=heroInfo>'+row(classes[state.player.hero][0],classes[state.player.hero][2],
         button('Class','classesMenu()')+button('Skills &middot; '+points()+' SP','skillMenu()','mint'))+'</div>'+
       progress()+summary+loadout+auto

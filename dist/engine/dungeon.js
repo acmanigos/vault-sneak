@@ -1,3 +1,4 @@
+import { encounter, bankSignatures, huntNote } from './hunting.js'
 import { bossRelics, relicOf } from '../data/relics.js'
 import { elements } from '../data/elements.js'
 import { materialLimits } from '../data/rewards.js'
@@ -82,6 +83,7 @@ function next(elite=false,apex=false){
   state.run.elite=elite;
   if(apex)state.run.apex=true
   else delete state.run.apex
+  encounter(state.player,state.run)
   if(state.run.tactical)resetEncounter(state.run)
   state.combatLog=[]
   if(elite)state.run.life=state.run.max=Math.ceil(state.run.max*(apex?2:1.25));
@@ -126,7 +128,7 @@ function resolveRoom(){
       state.msg+=' Apex bounty +60 gold.'
     }
     if(!state.run.life){
-      state.msg+=rewardNote(state.player,state.run)
+      state.msg+=rewardNote(state.player,state.run)+huntNote(state.run)
       const name=byId.get(state.run.mob).resist
       const key='shard'+elements.indexOf(name), count=shardCount(state.run)
       state.run[key]=(state.run[key]||0)+count
@@ -156,6 +158,7 @@ function home(ok){
   let total=state.run.gold;
   if(ok){
     bankHunt()
+    bankSignatures(state.player,state.run)
     for(let a of state.run.finds){
       let idx=named(a);
       if(idx>=0&&!state.player.book.includes(idx))state.player.book.push(idx);

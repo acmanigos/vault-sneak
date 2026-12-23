@@ -1,3 +1,5 @@
+import { huntKill } from '../engine/hunting.js'
+import { signatureOf, variants } from '../data/hunting.js'
 import { startTurn, apply } from './status.js'
 import { plan, heroStrike, react, strike, updateRage } from './tactics.js'
 import { masteredHit, recordKill, bonusMaterial } from '../engine/mastery.js'
@@ -48,6 +50,7 @@ function move(a,skill=-1,automatic=false){
     if(automatic)state.duel.skill=-1
     else manual.skill=-1
   }
+  const equipped=new Set(state.player.wear.map(id=>signatureOf(gear[id])?.power))
   const used=skill>=0,effect=skillEffects(skill)
   if(used)state.run['cd'+skill]=talent(skill).cd
   state.stamp=now;
@@ -61,6 +64,10 @@ function move(a,skill=-1,automatic=false){
   }else if(a===1||a===3){
     const eliteBonus=r.elite?(power('eliteHit')?.value??0):0
     let st=stats(),critical=Math.random()*100<st[5],amount=(eliteBonus+(used?heroHit(skill):damage())+(a===3?(currentHero().traits.backstab??1):0))*(critical?2:1);
+    if(critical&&equipped.has('critical'))amount+=2
+    if(r.ignited){amount++;delete r.ignited}
+    if(equipped.has('burn'))r.ignited=true
+    if(!r.freeze&&equipped.has('freeze')&&Math.random()<.15)r.freeze=true
     state.lastCrit=critical
     state.lastSkill=skill
     const boss=power('bossMultiplier'),repeat=power('repeat')
@@ -135,10 +142,15 @@ else if(hit){
     let frozen=state.run.freeze;
     if(state.run.freeze)state.run.freeze=false;else if(state.run.guard&&!actionPlan.rest)state.run.guard=false;
     const dodge=power('dodge')
-    if(blow&&dodge&&Math.random()<dodge.value){
+    if(blow&&((dodge&&Math.random()<dodge.value)||(equipped.has('evade')&&Math.random()<.1))){
       blow=0;
       state.msg+=' Dodged!';
       if(automatic)state.duel.stop='Dodged'
+    }
+    if(blow&&equipped.has('ward')&&!r.wardUsed){
+      r.wardUsed=true
+      blow--
+      if(!blow&&automatic)state.duel.stop='Ward'
     }
     if(r.tactical&&blow){
       const hits=strike(r,'foe',blow,actionPlan,log)
@@ -148,6 +160,11 @@ else if(hit){
     state.run.hp-=blow;
     state.run.alert=0;
     const action=blow&&actionPlan.signature?cast():intent();
+    const drain=variants[r.variant]?.drain
+    if(blow&&drain&&r.life>0&&r.life<r.max){
+      r.life=Math.min(r.max,r.life+drain)
+      state.msg+=' Corruption healed '+drain+' HP.'
+    }
     if(r.tactical&&blow){
       apply(r,'foe',actionPlan.apply,log)
       react(r,'hero',blow,hero,log)
@@ -160,6 +177,7 @@ else if(hit){
   updateRage(r)
   if(!r.life){
     recordKill(state.player,r)
+    huntKill(state.player,r)
     state.msg+='Defeated '+enemies[r.mob]+'! '
     const won=[]
     while(r.left>0){

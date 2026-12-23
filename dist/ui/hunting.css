@@ -1,0 +1,38 @@
+.huntLink{color:#ffe0a0;border-color:#916845;background:#423043}
+.launch .huntLink{flex:.65}
+.huntBoard summary{color:#cbb6ff;font:600 14px monospace}
+.huntBoard p{font-size:13px}
+.huntBoard progress{accent-color:#85e5c1;flex:1;min-width:0}
+.huntTitle{margin:18px 0 8px}
+.huntJob,.shinyTrack,.signature{background:#151225;border:1px solid #4f4366;padding:11px 13px;margin:8px 0;border-radius:7px}
+.huntJob strong{font:bold 13px monospace}
+.huntJob .row+.row{border:0;margin:6px 0 0;padding:0;flex-wrap:nowrap}
+.huntJob button{padding:8px 12px}
+.shinyTrack{border-color:#926335;color:#ffda82;background:linear-gradient(115deg,#433048,#201b36);margin:14px 0}
+.shinyTrack progress{accent-color:#ffd272}
+.huntBoard button{min-height:36px}
+.variantBanner{font:bold 13px monospace;text-align:center;margin-top:6px}
+.bestiary .bestTabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.bestiary .bestTabs button{padding:10px 2px;font-size:12px}
+.variantGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.variantGrid>div{display:grid;text-align:center;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--tone) 17%,#19162a),#131125);border-bottom:2px solid var(--tone);padding:4px 0 7px;border-radius:6px}
+.variantGrid b{font-size:13px;color:var(--tone)}
+.variantGrid small{font-size:12px}
+.signature>div{display:flex;gap:10px;align-items:center}
+.signature svg{width:42px;height:42px;flex-shrink:0}
+.signature label{font-size:11px;letter-spacing:1px}
+.signature b{color:#ffdf99}
+.signature p{margin-top:6px}
+.huntJob .row:first-child{flex-wrap:wrap}
+@media(max-width:540px){
+  .launch{display:grid;grid-template-columns:1.4fr 1fr .75fr;gap:6px}
+  .launch button{min-width:0;font-size:13px;padding:10px 2px}
+  .launch .hudIcon{display:none}
+  .bestiary .bestTabs button{font-size:11px}
+}
+@media(max-width:360px){.launch{grid-template-columns:1fr 1fr}.launch .cta{grid-column:1/-1}}
+
+.huntBadges{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.huntBadge{display:inline-flex;align-items:center;gap:5px;background:#392c33;color:#ffe29e;padding:5px 8px;border:1px solid #966643;border-radius:4px;font:700 12px monospace}
+.huntBadge svg{width:16px;height:16px;shape-rendering:crispEdges}
+@media(min-width:901px) and (max-width:1070px){.launch .hudIcon{display:none}.launch button{font-size:14px}}
