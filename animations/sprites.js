@@ -26,7 +26,7 @@ function actor(id,x,flip,ms,anim,phase){
   if(!u.image.naturalWidth)return;
   const a=u.anim,age=ms-state.stamp,seq=a[anim],idx=phase===undefined?Math.floor(age/48):Math.floor(phase*seq.length);
   let [sx,sy,w,h]=seq&&idx>=0&&idx<seq.length?seq[idx]:a.breathing[Math.floor(ms/160)%a.breathing.length];
-  let z=id>=21?(state.run?2:id===21?2:2.5):id===3?(state.run?2:3):id===2?1:[5,14,17].includes(id)?1.5:2;
+  let z=u.scale??(id>=21?(state.run?2:id===21?2:2.5):id===3?(state.run?2:3):id===2?1:[5,14,17].includes(id)?1.5:2);
   c.save();
   c.translate(x,116);
   c.scale(flip?-1:1,1);
@@ -47,7 +47,7 @@ function actor(id,x,flip,ms,anim,phase){
     }
   }
   if(hue)c.filter='hue-rotate('+hue+'deg) saturate(1.45) brightness(1.12)'
-  c.drawImage(u.image,sx,sy,w,h,-w*z/2,-[64,65,115,84,64,104,64,84,64,64,84,81,84,91,84,65,114,65,65,63,82,84,64,64,64][id]*z,w*z,h*z);
+  c.drawImage(u.image,sx,sy,w,h,-w*z/2,-(u.ground??[64,65,115,84,64,104,64,84,64,64,84,81,84,91,84,65,114,65,65,63,82,84,64,64,64][id])*z,w*z,h*z);
   c.restore()
 }
 const chest=[

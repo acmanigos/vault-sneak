@@ -1,3 +1,4 @@
+import { dungeons } from '../data/dungeons.js'
 import { plan } from './tactics.js'
 import { value } from './status.js'
 import { byId } from '../data/world.js'
@@ -29,6 +30,6 @@ export function threat(life){
   if(r.guard||r.freeze||action.rest||value(r,'foe','freeze')||value(r,'foe','stun'))return 0
   const {skill,trait}=byId.get(r.mob)
   const bonus=action.signature?(handlers[skill.type].counter?.(skill.amount)??1):action.bonus??0
-  return [1,2,2,3,4][state.player.area]+state.player.cycle+(r.apex?2:Number(r.elite))+bonus+value(r,'hero','break')+
+  return dungeons[state.player.area].attack+state.player.cycle+(r.apex?2:Number(r.elite))+bonus+value(r,'hero','break')+
     Number(trait==='Furious'&&2*life<r.max)
 }

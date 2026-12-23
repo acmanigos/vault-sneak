@@ -9,7 +9,7 @@ dialog:has(.bestiary) #heading{color:#ffda8a;font:800 25px monospace;letter-spac
 .bestStats{color:#cfc4e8;font:600 13px monospace;margin:6px 0 14px}
 .bestStats span+span,.crest,.bestHero b,.bestNext b{color:#ffd579}
 .bestAreas,.bestTabs,.bestGrid,.bestLayout{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.bestAreas{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:18px}
+.bestAreas{grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:18px}
 .bestAreas small{display:block;color:inherit;font:11px monospace;opacity:.75;margin-bottom:4px}
 .bestLayout{grid-template-columns:1.24fr 1fr;align-items:start;gap:20px}
 .bestRegion{font:bold 16px monospace;color:var(--biome);margin:5px 0 12px}
@@ -79,5 +79,5 @@ dialog:has(.bestiary) #heading{color:#ffda8a;font:800 25px monospace;letter-spac
 @media(max-width:540px){
   .bestAreas{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
   .bestAreas button{grid-column:span 2;font-size:12px;padding:8px 2px}
-  .bestAreas button:nth-last-child(-n+2){grid-column:span 3}
+  .bestAreas button:last-child{grid-column:1/-1}
 }

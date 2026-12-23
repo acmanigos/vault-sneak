@@ -1,3 +1,4 @@
+import { dungeons } from '../data/dungeons.js'
 import { byId } from '../data/world.js'
 import { perks,trackFor } from '../data/mastery.js'
 import { loot } from '../data/items.js'
@@ -43,7 +44,7 @@ export function recordKill(p,r){
   const bonus=perks(p,m)
   if(bonus.gold)r.gold+=bonus.gold
   // Keep unpriced extras away from the last (gamble-eligible) roll.
-  if(bonus.bonus)for(let i=0;i<bonus.bonus;i++)r.bag.unshift(m.area+1)
+  if(bonus.bonus)for(let i=0;i<bonus.bonus;i++)r.bag.unshift(dungeons[m.area].material)
   const step=trackFor(m).find(s=>s.at===entry.kills)
   if(step)r.masteryStep=step.at
   return step
@@ -60,7 +61,7 @@ export function rewardNote(p,r){
   const rewards=[]
   if(step)rewards.push(m.name+' · '+(step.perk==='gold'||step.perk==='bonus'?'Reward unlocked':step.label))
   if(b.gold)rewards.push('+'+b.gold+' gold')
-  if(b.bonus)rewards.push('+'+b.bonus+' '+loot[m.area+1])
+  if(b.bonus)rewards.push('+'+b.bonus+' '+loot[dungeons[m.area].material])
   if(r.masteryDrop)rewards.push('+1 bonus material')
   return rewards.length?' Mastery · '+rewards.join(' · ')+'.':''
 }

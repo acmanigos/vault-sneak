@@ -1,6 +1,6 @@
 // Percentages for the early-access economy. Index weapon tables by target level.
 export const economy = {
-  classicBossRest:[0,0,0,2,2],
+  classicBossRest:[0,0,0,2,2,2,2],
   gear:33, scouting:5, boss:20, elite:10, guaranteedChest:6,
   relic:{normal:25,elite:40,apex:60,guaranteed:4},
   tiers:[36,63,84,96,108,120],

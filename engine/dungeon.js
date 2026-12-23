@@ -1,3 +1,4 @@
+import { dungeons } from '../data/dungeons.js'
 import { encounter, bankSignatures, huntNote } from './hunting.js'
 import { bossRelics, relicOf } from '../data/relics.js'
 import { elements } from '../data/elements.js'
@@ -21,7 +22,7 @@ import { render } from '../ui/presentation.js'
 
 
 function unlocked(i){
-  return !i||state.player.clears.some(n=>n>=i-1)
+  return Number.isInteger(i)&&!!dungeons[i]&&(!i||state.player.clears.some(n=>n>=i-1))
 }
 export function apexAvailable(){
   return state.player.area>=3 && state.run?.clear && state.run.room===2
@@ -42,8 +43,9 @@ function block(){
 function heal(){
   if(!state.run||state.run.clear||!state.run.potions||state.run.hp>=stats()[1])return;
   state.run.potions--;
-  state.run.hp=Math.min(stats()[1],state.run.hp+4);
-  state.msg='Drank a potion.';
+  const amount=4+(power('potionHeal')?.value??0)
+  state.run.hp=Math.min(stats()[1],state.run.hp+amount);
+  state.msg='Drank a potion. Restored up to '+amount+' HP.';
   render()
 }
 function begin(i,tactical=false,element=-1){
@@ -75,7 +77,7 @@ function next(elite=false,apex=false){
   let pool=routes[state.player.area].slice(0,-1).filter(m=>m!==state.run.mob);
   state.run.mob=state.run.room===3?routes[state.player.area].at(-1):pool[Math.floor(Math.random()*pool.length)];
   if(!state.player.seen.includes(state.run.mob))state.player.seen.push(state.run.mob);
-  state.run.life=state.run.max=[[4,5,9],[6,8,13],[10,13,20],[14,18,26],[18,23,34]][state.player.area][state.run.room-1];
+  state.run.life=state.run.max=dungeons[state.player.area].hp[state.run.room-1];
   const hp=byId.get(state.run.mob).hp;
   if(hp)state.run.life=state.run.max=hp;
   if(state.player.cycle)state.run.life=state.run.max=Math.ceil(state.run.max*(1+.45*state.player.cycle));
@@ -128,6 +130,11 @@ function resolveRoom(){
       state.msg+=' Apex bounty +60 gold.'
     }
     if(!state.run.life){
+      const bounty=state.run.room===3&&power('bossGold')?.value
+      if(bounty){
+        state.run.gold+=bounty
+        state.msg+=' Stormcaller +'+bounty+' gold.'
+      }
       state.msg+=rewardNote(state.player,state.run)+huntNote(state.run)
       const name=byId.get(state.run.mob).resist
       const key='shard'+elements.indexOf(name), count=shardCount(state.run)
@@ -145,9 +152,16 @@ function resolveRoom(){
       state.msg+=' +'+extra+' gold.';
       if(!state.player.clears.includes(state.player.area)){
         state.player.clears.push(state.player.area);
-        state.run.bag.push(state.player.area+1);
+        const {material,shards}=dungeons[state.player.area]
+        state.run.bag.push(material)
+        if(shards){
+          const element=byId.get(state.run.mob).resist
+          const key='shard'+elements.indexOf(element)
+          state.run[key]=(state.run[key]??0)+shards
+          state.msg+=' +'+shards+' '+element+' shards.'
+        }
         state.run.xp+=15;
-        state.msg+=' First clear! +15 XP and '+loot[state.player.area+1]+'. '+(areas[state.player.area+1]?areas[state.player.area+1]+' unlocked.':'Final vault cleared!');
+        state.msg+=' First clear! +15 XP and '+loot[material]+'. '+(areas[state.player.area+1]?areas[state.player.area+1]+' unlocked.':'Final vault cleared!');
         state.run.bet=true
       }
     }

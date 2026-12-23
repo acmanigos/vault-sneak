@@ -1,3 +1,4 @@
+import { dungeons } from '../data/dungeons.js'
 import { byId } from '../data/world.js'
 import { recipes } from '../data/items.js'
 import { variants, contracts, shinyLimit, signatureLimit, signatures, signatureOf, signatureRow, ancientPrize } from '../data/hunting.js'
@@ -53,7 +54,7 @@ export function huntKill(p,r,random=Math.random){
   const h=p.hunting,m=byId.get(r.mob),v=variants[r.variant],record=h.foes[r.mob]
   record.kills[r.variant]++
   r.gold+=v.gold
-  if(v.material)r.bag.unshift(m.area+1)
+  if(v.material)r.bag.unshift(dungeons[m.area].material)
   for(const job of contracts){
     const entry=h.jobs[job.key]
     if(!entry||entry.progress>=job.goal)continue
