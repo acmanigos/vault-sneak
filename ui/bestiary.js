@@ -1,3 +1,4 @@
+import { variantPanel, signaturePanel, huntBadges } from './hunting.js'
 import { areas, byId, routes, tips, monsters } from '../data/world.js'
 import { trackFor, killsFor, perks } from '../data/mastery.js'
 import { moves, patterns, rage } from '../data/abilities.js'
@@ -77,7 +78,7 @@ function lootPanel(m){
     line(m.resist+' shards','shards')+line('Gear','gear','%')+line('Named gear','special','%')+
     (relic?line('Relic','relic'):'')+'</tbody></table>'+
     (relic?'<h4>'+relic.name+'</h4><p>'+(owned?'Owned · duplicate drops paused.':'Separate roll · guaranteed within '+relicRemaining(relic)+' extracted kills.')+'</p>':'')+
-    (bonuses.gold?pair('Bonus gold','+'+bonuses.gold):'')+
+    signaturePanel(m)+(bonuses.gold?pair('Bonus gold','+'+bonuses.gold):'')+
     (bonuses.bonus?pair(loot[m.area+1],'+'+bonuses.bonus):'')+
     '<details><summary>Materials per roll</summary>'+chances.map((c,i)=>pair(loot[i],c<.01?'&lt;0.01%':+c.toFixed(2)+'%')).join('')+
     (bonuses.material?'<p>+1 copy per 10 kill rolls.</p>':'')+'</details>'+
@@ -92,15 +93,15 @@ function profile(m,tab){
     meter(n,next?.at??trackFor(m).at(-1).at)+'</div>'
   if(!known(m))return head+progress+'<div class="sealed"><span>◇</span><h4>Undiscovered</h4><p>'+
     (m.boss?'Reach room 3':'Explore rooms 1 and 2')+' in '+areas[m.area]+'. Defeat this foe to reveal its colors.</p></div>'
-  return head+progress+'<div class="bestTabs">'+['Skills','Loot','Mastery'].map((name,i)=>
+  return head+progress+'<div class="bestTabs">'+['Skills','Loot','Mastery','Variants'].map((name,i)=>
     control(name,'journal('+m.area+','+m.id+','+i+')',tab===i)).join('')+'</div>'+
-    '<div class="bestInfo">'+[skills,lootPanel,mastery][tab](m)+'</div>'
+    '<div class="bestInfo">'+[skills,lootPanel,mastery,variantPanel][tab](m)+'</div>'
 }
 export function journal(area,id,tab=0){
   const recent=state.run?.mob??state.player.seen.at(-1)
   area??=byId.get(recent)?.area??0
   const ids=routes[area]
-  if(!ids||![0,1,2].includes(tab))return
+  if(!ids||![0,1,2,3].includes(tab))return
   id??=ids.includes(recent)?recent:ids.find(k=>known(byId.get(k)))??ids[0]
   if(!ids.includes(id))return
   const m=byId.get(id),root=$('body')
@@ -111,7 +112,7 @@ export function journal(area,id,tab=0){
   const tabs=areas.map((name,i)=>control('<small>'+ordinal(i)+'</small><span>'+name+'</span>','journal('+i+')',i===area)).join('')
   show('Bestiary','<div class="bestiary" style="--biome:'+colors[area]+'">'+
     '<div class="bestStats"><span>'+total+' / '+monsters.length+' discovered</span><span>✦ '+mastered+' mastered</span></div>'+
-    '<div class="bestAreas">'+tabs+'</div><div class="bestLayout"><div><div class="bestRegion">'+pair(areas[area],discovered(ids)+' / '+ids.length)+'</div>'+
+    huntBadges()+'<div class="bestAreas">'+tabs+'</div><div class="bestLayout"><div><div class="bestRegion">'+pair(areas[area],discovered(ids)+' / '+ids.length)+'</div>'+
     '<div class="bestGrid">'+ids.map((k,i)=>card(byId.get(k),i,id===k)).join('')+'</div></div>'+
     '<div class="bestProfile">'+profile(m,tab)+'</div></div></div>')
   if(previous)Array.from(root.querySelectorAll?.('button')??[]).find(b=>b.dataset.action===previous)?.focus({preventScroll:true})

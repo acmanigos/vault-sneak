@@ -1,3 +1,4 @@
+import { signatureOf } from '../data/hunting.js'
 import { gearChance, relicChance, legendaryChance } from '../data/rewards.js'
 import { bossRelics, relicOf } from '../data/relics.js'
 import { economy } from '../data/progression.js'
@@ -74,7 +75,11 @@ export function bankHunt(){
 }
 function findGear(){
   const chance=gearChance(state.player,state.run)
-  if(chance<100&&Math.random()>=chance/100)return
+  const signature=state.run.signature&&state.run.finds.find(a=>signatureOf(a)?.id===state.run.mob)
+  if(chance<100&&Math.random()>=chance/100){
+    if(signature)revealLoot(signature,false)
+    return
+  }
   const r=state.run, boss=r.room===3
   let special=false
   if(boss||r.elite){
@@ -88,7 +93,7 @@ function findGear(){
   const relic=rollRelic()
   if(relic)r.finds.push(relic)
   if(special||relic)chime(262,392,523,659,784,1047,1319,1568);else chime(523,659,784,1047);
-  revealLoot(a, special, relic)
+  revealLoot(a, special, relic, signature)
 }
 
 export { named, wearing, skillOdds, legendaryGear, randomGear, findGear }

@@ -20,7 +20,7 @@ export function relicChance(p,r,nextKill=false){
   return Math.min(100,rate+(perks(p,m,killsFor(p,m)+Number(nextKill)).relic??0))
 }
 export function gearChance(p,r){
-  if(r.elite||r.room===3||r.room===1&&!p.relics.some(Boolean))return 100
+  if(r.variant===1||r.elite||r.room===3||r.room===1&&!p.relics.some(Boolean))return 100
   return economy.gear+economy.scouting*p.workshop[2]
 }
 export function legendaryChance(p,r){

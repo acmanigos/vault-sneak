@@ -1,10 +1,12 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vault Sneak · Thief's Hideout</title>
 <link rel="stylesheet" href="ui/game.css">
+<link rel="stylesheet" href="ui/polish.css">
+<link rel="stylesheet" href="ui/hunting.css">
 <link rel="stylesheet" href="ui/bestiary.css">
 <body>
 <main>
 <header>
-<h1>VAULT SNEAK</h1>
+<h1><img src="ui/vault.svg" alt="VAULT SNEAK"></h1>
 <div id=bar>
 <strong id=gold>
 </strong>
@@ -15,14 +17,14 @@
 </header>
 <div id=grid>
 <article>
-<section id=top>
+<section id=top tabindex="-1">
 </section>
 <canvas width=360 height=138>
 </canvas>
 <section id=play>
 </section>
 </article>
-<aside id=panel>
+<aside id=panel tabindex="-1">
 </aside>
 </div>
 <footer>
@@ -33,7 +35,7 @@
 </footer>
 </main>
 <input type=file hidden id=pick accept=".json,application/json">
-<dialog>
+<dialog aria-labelledby="heading">
 <div class=row>
 <h2 id=heading>
 </h2>

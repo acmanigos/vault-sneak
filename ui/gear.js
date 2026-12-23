@@ -1,3 +1,5 @@
+import { signatureOf } from '../data/hunting.js'
+import { gearArt } from './hunting.js'
 import { forgeLink } from './reforge.js'
 import { dustYield } from '../inventory/reforge.js'
 import { bossRelics, relicOf } from '../data/relics.js'
@@ -48,7 +50,7 @@ function upgradePanel(i,a){
 function inspectGear(i,note=''){
   if(state.run||!state.player.owned.includes(i))return;
   const a=weapon(i),worn=state.player.wear.includes(i)
-  show(slots[a[1]],'<div class=reveal style="--shine:'+colors[a[2]]+'"><div>'+glyph(a[1])+'</div><label>'+families[a[2]]+' set · '+(i>=recipes&&!a[4]?rarity[a[2]]:'Crafted')+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a)+'</p></div>'+(worn?'<p>Equipped</p>':compare(a))+'<div class=actions>'+button(worn?'Remove':'Equip','equipItem('+i+')','mint')+'</div>'+
+  show(slots[a[1]],'<div class=reveal style="--shine:'+colors[a[2]]+'"><div>'+gearArt(a,glyph(a[1]))+'</div><label>'+families[a[2]]+' set · '+(i>=recipes&&!a[4]?rarity[a[2]]:'Crafted')+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a)+'</p></div>'+(worn?'<p>Equipped</p>':compare(a))+'<div class=actions>'+button(worn?'Remove':'Equip','equipItem('+i+')','mint')+'</div>'+
  (note?'<p>'+note+'</p>':'')+upgradePanel(i,a)+forgeLink(i)+
  (!worn&&i>=recipes&&!state.player.forges?.[i]?.offer?'<div class=line>'+button('Dismantle for 1 '+loot[a[2]]+' + '+dustYield(a[2])+' dust','salvage('+i+')','danger')+'</div>':''))
 }
@@ -83,7 +85,9 @@ function refreshPack(id){
   pack.innerHTML=packTiles(spares())
   pack.scrollTop=scroll
   $('pickCount').textContent=selection.size+' selected'
-  $('reviewPack').disabled=!selection.size
+  const plan=salvagePlan(state.player,[...selection])
+  $('reviewPack').disabled=!plan
+  $('reviewPack').textContent=plan?'Review & dismantle / +'+plan.dust+' dust':'Review & dismantle'
   pack.querySelector?.('[data-item="'+id+'"]')?.focus({preventScroll:true})
 }
 export function selectPack(){
@@ -137,7 +141,7 @@ function tile(id,i,worn){
   const picking=selection&&!worn,locked=picking&&!bulkEligible(state.player,id)
   const attrs=picking?(locked?' disabled':' aria-pressed="'+selection.has(id)+'"'):''
   const action=picking?'pickGear('+id+')':empty?'slotDetail('+i+')':'inspectGear('+id+')'
-  return '<button'+attrs+' class="tile '+(empty?'blank':named(a)>=0||relicOf(a)?'named':'')+'" style="--item:'+(empty?'#847999':colors[a[2]])+'" aria-label="'+hint+'" title="'+hint+'" data-slot="'+i+'" data-item="'+id+'" draggable="false" data-action="'+action+'">'+glyph(i)+(worn?'<span>'+slots[i]+'</span>':'')+(!empty&&state.player.upgrades[id]?'<sup>+'+state.player.upgrades[id]+'</sup>':'')+'</button>'
+  return '<button'+attrs+' class="tile '+(empty?'blank':named(a)>=0||relicOf(a)||signatureOf(a)?'named':'')+'" style="--item:'+(empty?'#847999':colors[a[2]])+'" aria-label="'+hint+'" title="'+hint+'" data-slot="'+i+'" data-item="'+id+'" draggable="false" data-action="'+action+'">'+gearArt(a,glyph(i))+(worn?'<span>'+slots[i]+'</span>':'')+(!empty&&state.player.upgrades[id]?'<sup>+'+state.player.upgrades[id]+'</sup>':'')+'</button>'
 }
 function gridPanel(){
   // Any unrelated render (equip, slot switch, filter) ends selection.
@@ -207,12 +211,14 @@ function bindGrid(){
 
 function bonus(a){
   const i=named(a),relic=relicOf(a);
-  return elements[a[2]]+' · '+a.slice(5).map((v,i)=>v?'+'+v+' '+labels[i]:'').filter(Boolean).join(' · ')+(relic?' · ✦ '+relic.description:i<0?'':' · ✦ '+legends[i][2])
+  return elements[a[2]]+' · '+a.slice(5).map((v,i)=>v?'+'+v+' '+labels[i]:'').filter(Boolean).join(' · ')+(relic?' · ✦ '+relic.description:signatureOf(a)?' / '+signatureOf(a).description:i<0?'':' · ✦ '+legends[i][2])
 }
 
-function revealLoot(a, special, relic) {
+function revealLoot(a, special, relic, signature) {
+  const trophy=signature?'<div class="reveal prize radiant" style="--shine:#ffcf72"><label>SIGNATURE</label><div>'+gearArt(signature,'')+
+    '</div><h2>'+styled(signature)+'</h2><p>'+bonus(signature)+'</p></div>'+compare(signature):''
   const extra=relic?'<div class="reveal prize radiant" style="--shine:'+colors[4]+'"><label>BOSS RELIC · '+slots[relic[1]]+'</label><h2>'+styled(relic)+'</h2><p>'+bonus(relic)+'</p></div>'+compare(relic):''
-  show(relic?'Boss relic found':special?'Legendary discovery':'Treasure found',extra+'<div class="reveal prize '+(special?'radiant':'')+'" style="--shine:'+colors[a[2]]+'"><div>'+glyph(a[1])+'</div><label>'+(special?'✦ Named ':'')+rarity[a[2]]+' · '+slots[a[1]]+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a)+'</p></div>'+compare(a)+'<p>Extract to keep your loot. Equip gear at the hideout.</p><div class=actions>'+button('Continue','closeDialog()','cta')+'</div>')
+  show(signature||signatureOf(a)?'Signature found':relic?'Boss relic found':special?'Legendary discovery':'Treasure found',trophy+extra+'<div class="reveal prize '+(special?'radiant':'')+'" style="--shine:'+colors[a[2]]+'"><div>'+gearArt(a,glyph(a[1]))+'</div><label>'+(special?'✦ Named ':'')+rarity[a[2]]+' · '+slots[a[1]]+'</label><h2>'+styled(a)+'</h2><p>'+bonus(a)+'</p></div>'+compare(a)+'<p>Extract to keep your loot. Equip gear at the hideout.</p><div class=actions>'+button('Continue','closeDialog()','cta')+'</div>')
 }
 
 export { revealLoot,  styled, compare, inspectGear, paths, glyph, slotDetail, tile, gridPanel, bindGrid, bonus }

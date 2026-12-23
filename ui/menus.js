@@ -18,7 +18,7 @@ import { glyph } from './gear.js'
 
 function progress(){
   let n=rank(),goal=levels[n],start=levels[n-1],target=areas.findIndex((_,i)=>!state.player.clears.includes(i));
-  return '<div class=line><div class=row><strong>Level '+n+'</strong><small>'+state.player.xp+(goal?' / '+goal:'')+' XP</small></div><progress style="accent-color:#89dcc1" max="'+(goal?goal-start:1)+'" value="'+(goal?state.player.xp-start:1)+'"></progress><p>'+(goal?'Next level · '+(n%2?'+1 HP':'+1 ATK'):'Maximum level')+' · '+(target<0?'All vaults cleared':'Goal · Clear '+areas[target])+'</p></div>'
+  return '<div class=line><div class=row><strong>Level '+n+'</strong><small>'+state.player.xp+(goal?' / '+goal:'')+' XP</small></div><progress aria-label="Level progress" style="accent-color:#89dcc1" max="'+(goal?goal-start:1)+'" value="'+(goal?state.player.xp-start:1)+'"></progress><p>'+(goal?'Next level · '+(n%2?'+1 HP':'+1 ATK'):'Maximum level')+' · '+(target<0?'All vaults cleared':'Goal · Clear '+areas[target])+'</p></div>'
 }
 function skillMenu(){
   const t=tree(),scroll=modal.open?modal.scrollTop:0
@@ -95,7 +95,18 @@ function choose(tactical=false,selected=-1){
   const toggle='<div class=actions>'+button('Classic','choose()',tactical?'':'mint')+
     button('Tactical','choose(true)',tactical?'mint':'')+'</div>'
   const intro=tactical?elementPicker(selected)+tacticalGuide():'<p>Classic rules. Choose Tactical for status effects, class passives and boss rage.</p>'
-  show('Dungeon map',toggle+intro+areas.map((a,i)=>row(a, ['Easy','Normal','Hard','Expert','Nightmare'][i]+' · '+(state.player.clears.includes(i)?'Cleared':unlocked(i)?'First clear: '+loot[i+1]:'Clear '+areas[i-1])+(tactical&&unlocked(i)?bossPreview(i,selected):''),button(unlocked(i)?'Enter':'Locked','begin('+i+(tactical?',true'+(selected<0?'':','+selected):'')+')',unlocked(i)&&!state.player.clears.includes(i)?'cta':'',!unlocked(i)))).join('')+'<p>After each room, rest at a campfire or risk an elite fight for rare gear. Boss chests always contain equipment. Defeat the boss for a bonus relic chance. See Gear → Collection.</p>')
+  const rooms=areas.map((name,i)=>{
+    const open=unlocked(i),cleared=state.player.clears.includes(i)
+    const difficulty=['Easy','Normal','Hard','Expert','Nightmare'][i]
+    const detail=cleared?'Cleared':open?'First clear &middot; '+loot[i+1]:'Clear '+areas[i-1]
+    const preview=tactical&&open?bossPreview(i,selected):''
+    const action='begin('+i+(tactical?',true'+(selected<0?'':','+selected):'')+')'
+    return '<div class="destination '+(cleared?'visited':open?'current':'locked')+'">'+
+      '<div><label>0'+(i+1)+' / '+difficulty.toUpperCase()+'</label><b>'+name+'</b><p>'+detail+preview+'</p></div>'+
+      button(open?'Enter':'Locked',action,open&&!cleared?'cta':'',!open)+'</div>'
+  }).join('')
+  show('Dungeon map',toggle+(state.player.hunting?.enabled?'<p class=gold>Hunts active / Rare encounters enabled</p>':'')+intro+'<div class=destinations>'+rooms+'</div>'+
+    '<details class=routeTips><summary>Routes and boss rewards</summary><p>Rest at a campfire or risk an elite fight for rare gear. Boss chests always contain equipment. Defeat the boss for a bonus relic chance. See Gear &rarr; Collection.</p></details>')
 }
 
 export { progress, skillMenu, heroBar, classesMenu, workshop, journal, legendBook, routeMenu, skillHint, abilities, choose }

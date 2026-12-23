@@ -1,3 +1,4 @@
+import { validHunting } from '../engine/hunting.js'
 import { validMastery } from '../engine/mastery.js'
 import { validForge } from '../inventory/reforge.js'
 import { bossRelics, relicOf } from '../data/relics.js'
@@ -32,7 +33,7 @@ function checkSave(obj){
   const array=(v,n,fn)=>Array.isArray(v)&&v.length===n&&v.every(fn);
   const item=a=>Array.isArray(a)&&a.length===12&&typeof a[0]==='string'&&/^[a-zA-Z0-9 +'-]{1,80}$/.test(a[0])&&int(a[1],slots.length-1)&&int(a[2],5)&&a.slice(1).every(v=>int(v,200));
   function need(b){if(!b)throw Error('Invalid save')}
-  need(obj&&typeof obj==='object'&&Object.keys(obj).every(k=>Object.hasOwn(fresh(),k)||['mastery','shards','misses','dry','hunts','dust','forges'].includes(k)));
+  need(obj&&typeof obj==='object'&&Object.keys(obj).every(k=>Object.hasOwn(fresh(),k)||['mastery','shards','misses','dry','hunts','hunting','dust','forges'].includes(k)));
   need(['gold','xp','level','wins','kills','best','cycle'].every(k=>int(obj[k]))&&int(obj.level,5)&&int(obj.hero,heroes.length-1)&&int(obj.area,4));
   need(array(obj.stash,6,v=>int(v))&&array(obj.workshop,3,v=>int(v,3)));
   need(Array.isArray(obj.relics)&&obj.relics.length<=20000&&obj.relics.every(a=>a===null||item(a)));
@@ -40,7 +41,7 @@ function checkSave(obj){
   need(Array.isArray(obj.owned)&&obj.owned.every(j=>int(j)&&list[j])&&new Set(obj.owned).size===obj.owned.length);
   need(array(obj.wear,slots.length,(j,i)=>j===-1||obj.owned.includes(j)&&list[j][1]===i));
   need(Array.isArray(obj.seen)&&obj.seen.every(i=>byId.has(i))&&Array.isArray(obj.clears)&&obj.clears.every(i=>int(i,4)));
-  need(validMastery(obj))
+  need(validMastery(obj)&&validHunting(obj))
   need(obj.upgrades&&Object.getPrototypeOf(obj.upgrades)===Object.prototype&&Object.entries(obj.upgrades).every(([i,n])=>/^\d+$/.test(i)&&obj.owned.includes(+i)&&int(n,10)));
   if(obj.dust!==undefined)need(int(obj.dust))
   if(obj.forges!==undefined){

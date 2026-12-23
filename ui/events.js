@@ -1,3 +1,4 @@
+import { huntBoard, huntToggle, huntJob } from './hunting.js'
 import { pickRecipe, selectMaterial } from './workshop.js'
 import { forgeView, forgeChoice, forgeRoll } from './reforge.js'
 import { refundSkills, selectHero, slotSkill, trainSkill } from '../characters/skills.js'
@@ -15,6 +16,7 @@ import { choose, classesMenu, journal, legendBook, routeMenu, skillMenu } from '
 import { render, switchTab } from './screen.js'
 
 const actions = {
+  huntBoard, huntToggle, huntJob,
   selectPack, pickGear, reviewPack, confirmPack,
   pickRecipe, selectMaterial, recipeGroup: group=>pickRecipe(group),
   forgeView, forgeChoice, forgeRoll,
