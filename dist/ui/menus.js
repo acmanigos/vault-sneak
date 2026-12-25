@@ -44,17 +44,18 @@ function classesMenu(){
 }
 function workshop(){
   const p=state.player
+  const boost=Math.max(0,p.workshop[0]-3)
   const descriptions=[
-    'Unlock weapon enhancements up to +'+economy.caps[p.workshop[0]]+'.',
-    'Start each run with '+p.workshop[1]+' healing potions.',
+    'Unlock weapon enhancements up to +'+economy.caps[p.workshop[0]]+'. '+(boost?boost*10+'% cheaper · +'+boost*5+' pts success.':''),
+    'Start each run with '+p.workshop[1]+' potions · '+(4+Math.max(0,p.workshop[1]-3))+' base HP each.',
     '+'+economy.scouting*p.workshop[2]+'% gear drop chance in normal rooms.'
   ]
   const facilities=['Blacksmith','Alchemy lab','Scouting post'].map((title,i)=>{
     const level=p.workshop[i],cost=economy.facilityCosts[i][level]
-    return row(title+' '+level+'/3',descriptions[i],
+    return row(title+' '+level+'/5',descriptions[i],
       button(cost==null?'Max':cost+' gold','facility('+i+')','',cost==null||p.gold<cost))
   })
-  return '<label>HIDEOUT UPGRADES</label>'+facilities.join('')+
+  return '<label>HIDEOUT UPGRADES</label><p>At levels 4 and 5, each Smith upgrade saves 10% gold and adds 5 success points. Each Lab upgrade adds 1 HP per potion.</p>'+facilities.join('')+
     '<div class=line>'+button('Bestiary','journal()')+'</div>'
 }
 function relicCollection(){

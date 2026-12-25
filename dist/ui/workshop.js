@@ -66,7 +66,7 @@ export function selectMaterial(i){
 export function stashPanel(){
   const p=state.player,selected=state.material??Math.max(0,p.stash.findIndex(n=>n>0))
   const uses=gear.slice(0,recipes).concat(extras).filter(a=>a[2]===selected)
-  return '<div class=bench><div class=row><label>CRAFTING MATERIALS</label><small>'+p.stash.reduce((a,b)=>a+b,0)+' total</small></div>'+
+  return '<div class=bench><div class=row><label>MARKET</label>'+button('Buy goods','merchant()')+'</div><div class="line row"><label>CRAFTING MATERIALS</label><small>'+p.stash.reduce((a,b)=>a+b,0)+' total</small></div>'+
     '<div class=materials>'+loot.map((name,i)=>'<button data-action="selectMaterial('+i+')" aria-pressed="'+(selected===i)+'" style="--ink:'+colors[i]+'">'+gem(i)+'<span>'+name+'</span><b>'+p.stash[i]+'</b></button>').join('')+
     '</div><div class="row market"><div class=grow><b style="color:'+colors[selected]+'">'+loot[selected]+'</b> · '+rarity[selected]+
     '<p>'+uses.map(a=>a[0]).join(' · ')+'</p></div>'+button('Sell 1 · '+value[selected]+'g','trade('+selected+')','',!p.stash[selected])+

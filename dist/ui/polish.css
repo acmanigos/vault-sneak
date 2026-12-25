@@ -147,3 +147,7 @@ dialog::backdrop{background:#08051cce;backdrop-filter:blur(3px)}
 .lanes span{font-size:clamp(11px,1.5vw,14px);padding:5px 4px;color:#fff2cf;background:#171328;border:1px solid var(--roof);border-radius:5px}
 .lanes button:is(:hover,:focus-visible) span{background:var(--roof);color:#110f23}
 @media(max-width:540px){.village{margin-inline:-12px}}
+.baseTools{display:flex;gap:6px;margin-top:12px}
+.baseTools button{flex:1;padding:10px 2px;font-size:clamp(12px,2vw,14px)}
+.dummyHit{text-align:center;color:#ffd47c;background:#141124;margin:14px 0;padding:14px 2px;border:1px solid #544169;border-radius:8px}
+.dummyHit svg{vertical-align:middle;width:48px;margin-right:12px}

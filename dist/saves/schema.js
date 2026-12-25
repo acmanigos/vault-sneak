@@ -33,9 +33,11 @@ function checkSave(obj){
   const array=(v,n,fn)=>Array.isArray(v)&&v.length===n&&v.every(fn);
   const item=a=>Array.isArray(a)&&a.length===12&&typeof a[0]==='string'&&/^[a-zA-Z0-9 +'-]{1,80}$/.test(a[0])&&int(a[1],slots.length-1)&&int(a[2],5)&&a.slice(1).every(v=>int(v,200));
   function need(b){if(!b)throw Error('Invalid save')}
-  need(obj&&typeof obj==='object'&&Object.keys(obj).every(k=>Object.hasOwn(fresh(),k)||['mastery','shards','misses','dry','hunts','hunting','dust','forges','runes'].includes(k)));
+  need(obj&&typeof obj==='object'&&Object.keys(obj).every(k=>Object.hasOwn(fresh(),k)||['mastery','shards','misses','dry','hunts','hunting','dust','forges','runes','shop','incomeAt'].includes(k)));
   need(['gold','xp','level','wins','kills','best','cycle'].every(k=>int(obj[k]))&&int(obj.level,5)&&int(obj.hero,heroes.length-1)&&int(obj.area,areas.length-1));
-  need(array(obj.stash,6,v=>int(v))&&array(obj.workshop,3,v=>int(v,3)));
+  if(obj.incomeAt!==undefined)need(int(obj.incomeAt,8640000000000000))
+  if(obj.shop!==undefined)need(obj.shop&&int(obj.shop.period)&&int(obj.shop.sold,7))
+  need(array(obj.stash,6,v=>int(v))&&array(obj.workshop,3,v=>int(v,5)));
   need(Array.isArray(obj.relics)&&obj.relics.length<=20000&&obj.relics.every(a=>a===null||item(a)));
   const list=gear.slice(0,recipes).concat(obj.relics);
   need(Array.isArray(obj.owned)&&obj.owned.every(j=>int(j)&&list[j])&&new Set(obj.owned).size===obj.owned.length);
