@@ -1,3 +1,4 @@
+import { village } from './village.js'
 import { huntLabel } from './hunting.js'
 import { variants, variantLabel } from '../data/hunting.js'
 import { icon, inventoryTabs, health, roomTrack, haulList } from './hud.js'
@@ -37,7 +38,7 @@ function render(){
   const r=state.run
   if(homeView){
     $('top').innerHTML='<div class="row location"><div><label>HOME BASE</label><h2>Thief&rsquo;s Hideout</h2></div>'+
-      '<span class=safe>Loot secured</span><a class=jump href="#panel">Inventory &darr;</a></div>'
+      '<span class=safe>Loot secured</span><a class=jump href="#panel">Inventory &darr;</a></div>'+village(state.player.workshop,$('top').querySelector?.('.village')?.open)
   }else{
     const name=variantLabel(r)+enemies[r.mob]+(r.room===3?' &middot; Boss':'')
     const v=variants[r.variant]

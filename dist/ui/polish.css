@@ -131,3 +131,19 @@ dialog::backdrop{background:#08051cce;backdrop-filter:blur(3px)}
 .runeMark{display:inline-block;width:7px;height:7px;transform:rotate(45deg);background:currentColor;box-shadow:0 0 0 1px #191522;margin:0 7px 1px 2px;pointer-events:none}
 .tile .runeMark{position:absolute;top:6px;left:5px}
 .tile.named .runeMark{top:21px}
+
+/* Collapse the village to see the original animated den. */
+#top:has(.village[open])+canvas{display:none}
+.village{margin:10px -18px -12px;background:#16132b}
+.village summary{cursor:pointer;color:#dbcaff;padding:10px 18px;font:700 13px monospace}
+.village summary::after{float:right;content:'Show village';color:#91e7ce}
+.village[open] summary::after{content:'Show den'}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 3px;padding:24px 6px 12px;background:
+ radial-gradient(circle at 50% 9%,#fff1bd 0 11px,transparent 12px),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='65'%3E%3Cpath fill='%23fbe1b8' d='M6 9h2v2H6zM46 25h2v2h-2zM92 3h1v1h-1z'/%3E%3Cpath fill='%23292148' d='M0 50L28 21 54 42 83 15 120 50V65H0Z'/%3E%3C/svg%3E") repeat-x,
+ linear-gradient(#302656,#925179 23%,#292148 24%,#252240 52%,#574355 52%,#574355 55%,#312840 55%,#18172c)}
+.lanes button{min-width:0;padding:2px 0 4px;background:none;box-shadow:none;border:0;display:grid;justify-items:center;gap:3px}
+.lanes svg{width:min(88%,100px);filter:drop-shadow(0 3px 1px #120e24)}
+.lanes span{font-size:clamp(11px,1.5vw,14px);padding:5px 4px;color:#fff2cf;background:#171328;border:1px solid var(--roof);border-radius:5px}
+.lanes button:is(:hover,:focus-visible) span{background:var(--roof);color:#110f23}
+@media(max-width:540px){.village{margin-inline:-12px}}
