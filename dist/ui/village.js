@@ -72,7 +72,27 @@ function building(kind,hue,level){
       }))
     }
   }
-  for(let j=0;j<level;j++)rect(14+j*5,27,3,2,'#ffeb87')
+  if(level>=1)rect(4,29,32,2,'#a48472')
+  if(level>=2)for(const x of [2,36]){
+    rect(x,20,2,10,wood)
+    rect(x-1,17,4,4,light)
+  }
+  if(level>=3){
+    rect(6,2,1,12,light)
+    rect(7,2,7,5,hue)
+    rect(7,3,3,2,light)
+  }
+  if(level>=4)for(const x of [0,33]){
+    rect(x,25,7,5,'#622f41')
+    rect(x,25,7,2,'#ffbc54')
+    rect(x+2,25,2,5,light)
+  }
+  if(level>=5)for(const x of [1,30]){
+    rect(x+3,3,2,8,light)
+    rect(x,6,8,2,light)
+    rect(x+2,5,4,4,'#fffaed')
+  }
+  for(let j=0;j<level;j++)rect(8+j*5,30,3,2,'#ffeb87')
   return '<svg viewBox="0 0 40 32" shape-rendering="crispEdges" aria-hidden="true">'+art+'</svg>'
 }
 

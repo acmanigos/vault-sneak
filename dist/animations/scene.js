@@ -96,7 +96,7 @@ function frame(ms){
       box(x,y,6,3,'#c48230');
       box(x,y,6,1,'#ffe782')
     }
-    for(let k=0;k<3;k++)for(let n=0;n<state.player.workshop[k];n++){
+    for(let k=0;k<3;k++)for(let n=0;n<Math.min(3,state.player.workshop[k]);n++){
       let x=[15,278,278][k]+n*23,y=k===2?61:91;
       box(x-2,y-12,18,16,'#221833');
       box(x,y-8,14,10,['#ef9b53','#69ecd3','#c18df7'][k]);

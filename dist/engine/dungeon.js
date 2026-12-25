@@ -43,7 +43,7 @@ function block(){
 function heal(){
   if(!state.run||state.run.clear||!state.run.potions||state.run.hp>=stats()[1])return;
   state.run.potions--;
-  const amount=4+(power('potionHeal')?.value??0)
+  const amount=4+Math.max(0,state.player.workshop[1]-3)+(power('potionHeal')?.value??0)
   state.run.hp=Math.min(stats()[1],state.run.hp+amount);
   state.msg='Drank a potion. Restored up to '+amount+' HP.';
   render()
